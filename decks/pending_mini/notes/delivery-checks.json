@@ -1,0 +1,204 @@
+{
+  "source_sha256": "13b7298c61d8f700f3fc8dee8720b2b0921d7cb17f6abfb24598304084211ff8",
+  "preflight_only": false,
+  "slides_checked": 15,
+  "expected_slides": 15,
+  "titles": [
+    {
+      "number": 1,
+      "key": "arrival",
+      "title": "You’re adding an agent to the support team."
+    },
+    {
+      "number": 2,
+      "key": "technical-overview",
+      "title": "What you will build and inspect"
+    },
+    {
+      "number": 3,
+      "key": "ticket",
+      "title": "Acme wants a duplicate $49 charge refunded."
+    },
+    {
+      "number": 4,
+      "key": "access-ticket",
+      "title": "Fern needs Alex added to its account."
+    },
+    {
+      "number": 5,
+      "key": "harness-inputs",
+      "title": "What controls the employee?"
+    },
+    {
+      "number": 6,
+      "key": "loop-3",
+      "title": "Pass the tool result into the next request"
+    },
+    {
+      "number": 7,
+      "key": "repair-result",
+      "title": "One retry policy changes the account twice."
+    },
+    {
+      "number": 8,
+      "key": "scorer-cases",
+      "title": "The same confident reply can accompany four account states."
+    },
+    {
+      "number": 9,
+      "key": "aria-investigate-response",
+      "title": "Read one claim in the recorded response"
+    },
+    {
+      "number": 10,
+      "key": "editor",
+      "title": "Management would like to automate management."
+    },
+    {
+      "number": 11,
+      "key": "branch-3",
+      "title": "Test a changed procedure on the same ticket"
+    },
+    {
+      "number": 12,
+      "key": "native-results",
+      "title": "Compare the same ticket in Forge."
+    },
+    {
+      "number": 13,
+      "key": "final-result",
+      "title": "All three harnesses passed the four final cases."
+    },
+    {
+      "number": 14,
+      "key": "end",
+      "title": "Choose a workflow with an observable result to test."
+    },
+    {
+      "number": 15,
+      "key": "workshop-take-home",
+      "title": "Keep the notebook and workshop materials"
+    }
+  ],
+  "click_states": [
+    {
+      "slide": 1,
+      "click": 0
+    },
+    {
+      "slide": 2,
+      "click": 0,
+      "technical_guide": {
+        "present": true,
+        "visible": true,
+        "loaded": true,
+        "width": 1240,
+        "height": 636,
+        "inside": true,
+        "src": "/forge-workshop-kit/mini/pending/guides/pending/overview/slide/05-complete.svg",
+        "alt": "Complete view: What will you build, and how will you know it works?",
+        "frameId": "complete",
+        "frameIndex": 0,
+        "frameCount": 1
+      }
+    },
+    {
+      "slide": 3,
+      "click": 0
+    },
+    {
+      "slide": 4,
+      "click": 0
+    },
+    {
+      "slide": 5,
+      "click": 0,
+      "technical_guide": {
+        "present": true,
+        "visible": true,
+        "loaded": true,
+        "width": 1240,
+        "height": 636,
+        "inside": true,
+        "src": "/forge-workshop-kit/mini/pending/guides/pending/harness/slide/04-complete.svg",
+        "alt": "Complete view: Which part would you change to make the next action different?",
+        "frameId": "complete",
+        "frameIndex": 0,
+        "frameCount": 1
+      }
+    },
+    {
+      "slide": 6,
+      "click": 0,
+      "technical_guide": {
+        "present": true,
+        "visible": true,
+        "loaded": true,
+        "width": 1240,
+        "height": 636,
+        "inside": true,
+        "src": "/forge-workshop-kit/mini/pending/guides/pending/dispatch/slide/04-complete.svg",
+        "alt": "Complete view: Where do the returned payments become information the model can use?",
+        "frameId": "complete",
+        "frameIndex": 0,
+        "frameCount": 1
+      }
+    },
+    {
+      "slide": 7,
+      "click": 0
+    },
+    {
+      "slide": 8,
+      "click": 0
+    },
+    {
+      "slide": 9,
+      "click": 0
+    },
+    {
+      "slide": 10,
+      "click": 0
+    },
+    {
+      "slide": 11,
+      "click": 0,
+      "technical_guide": {
+        "present": true,
+        "visible": true,
+        "loaded": true,
+        "width": 1240,
+        "height": 636,
+        "inside": true,
+        "src": "/forge-workshop-kit/mini/pending/guides/pending/changes/slide/05-complete.svg",
+        "alt": "Complete view: Recorded final comparison: starting 4/4, manual 4/4, agent-selected 4/4. Changed behavior did not raise account correctness.",
+        "frameId": "complete",
+        "frameIndex": 0,
+        "frameCount": 1
+      }
+    },
+    {
+      "slide": 12,
+      "click": 0
+    },
+    {
+      "slide": 13,
+      "click": 0
+    },
+    {
+      "slide": 14,
+      "click": 0
+    },
+    {
+      "slide": 15,
+      "click": 0
+    }
+  ],
+  "issues": [],
+  "console_errors": [],
+  "failed_responses": [],
+  "answers": [],
+  "routes_checked": 63,
+  "recording_links_checked": 2,
+  "presenter_notes": true
+}

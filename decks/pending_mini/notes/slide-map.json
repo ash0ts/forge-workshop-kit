@@ -1,0 +1,385 @@
+{
+  "duration_minutes": 55,
+  "qa_minutes": 35,
+  "total_slides": 15,
+  "main_slides": 15,
+  "sections": [
+    {
+      "anchor": "setup",
+      "title": "Step 1 \u00b7 Connect and inspect",
+      "start_minute": 0,
+      "duration_minutes": 8
+    },
+    {
+      "anchor": "observe",
+      "title": "Step 2 \u00b7 Observe and trace",
+      "start_minute": 8,
+      "duration_minutes": 10
+    },
+    {
+      "anchor": "evals",
+      "title": "Step 3 \u00b7 Evaluate and ARIA",
+      "start_minute": 18,
+      "duration_minutes": 12
+    },
+    {
+      "anchor": "improve",
+      "title": "Step 4 \u00b7 Manual vs. agent",
+      "start_minute": 30,
+      "duration_minutes": 13
+    },
+    {
+      "anchor": "report",
+      "title": "Step 5 \u00b7 Held-out and Report",
+      "start_minute": 43,
+      "duration_minutes": 12
+    }
+  ],
+  "slides": [
+    {
+      "number": 1,
+      "key": "arrival",
+      "title": "You\u2019re adding an agent to the support team.",
+      "kind": "opening-story",
+      "notes": "Open with the fictional Pending, Inc. setting and the one-page handbook. Point out that the agent can mutate customer billing and access records, so a fluent reply is never enough.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "You\u2019re adding an agent to the support team",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/harness.py"
+      ],
+      "evidence": [],
+      "timing": {
+        "section": "setup",
+        "start_minute": 0,
+        "duration_minutes": 2
+      },
+      "answer": null
+    },
+    {
+      "number": 2,
+      "key": "technical-overview",
+      "title": "What you will build and inspect",
+      "kind": "technical-manual",
+      "notes": "Walk left to right across the 55-minute arc: customer ticket, tool-calling employee, independent account ledger check, and harness comparison in Forge.",
+      "clicks": 0,
+      "technical_guide": "pending/overview",
+      "concept": "You\u2019re adding an agent to the support team",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/harness.py"
+      ],
+      "evidence": [],
+      "timing": {
+        "section": "setup",
+        "start_minute": 2,
+        "duration_minutes": 2
+      },
+      "answer": null
+    },
+    {
+      "number": 3,
+      "key": "ticket",
+      "title": "Acme wants a duplicate $49 charge refunded.",
+      "kind": "opening-story",
+      "notes": "Step 1 setup context: Acme has two captured $49 payments for invoice inv-1, while another account also owns an inv-1 record. Ask attendees to click Connect and verify health trace in the notebook.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "Acme wants a duplicate $49 charge refunded",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/harness.py"
+      ],
+      "evidence": [],
+      "timing": {
+        "section": "setup",
+        "start_minute": 4,
+        "duration_minutes": 2
+      },
+      "answer": null
+    },
+    {
+      "number": 4,
+      "key": "access-ticket",
+      "title": "Fern needs Alex added to its account.",
+      "kind": "explanation",
+      "notes": "Introduce the second development fixture before Step 2: Fern's provision_member write commits before returning a timeout, so blind retries create duplicate memberships.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "Fern needs Alex added to its account",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/harness.py"
+      ],
+      "evidence": [],
+      "timing": {
+        "section": "setup",
+        "start_minute": 6,
+        "duration_minutes": 2
+      },
+      "answer": null
+    },
+    {
+      "number": 5,
+      "key": "harness-inputs",
+      "title": "What controls the employee?",
+      "kind": "technical-manual",
+      "notes": "Step 2 prompt before clicking Run baseline and timeout check: show the four inputs that control the employee (system prompt, tool guide, skill names, and ticket).",
+      "clicks": 0,
+      "technical_guide": "pending/harness",
+      "concept": "The harness builds the request the model receives",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/harness.py"
+      ],
+      "evidence": [],
+      "timing": {
+        "section": "observe",
+        "start_minute": 8,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 6,
+      "key": "loop-3",
+      "title": "Pass the tool result into the next request",
+      "kind": "technical-manual",
+      "notes": "Trace one action through the Python dispatcher and back into tool observations. Keep this diagram visible while Step 2 executes (~45 seconds) and attendees open Forge Traces and Agent Lens.",
+      "clicks": 0,
+      "technical_guide": "pending/dispatch",
+      "concept": "Your dispatcher calls the Python function",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/loop.py"
+      ],
+      "evidence": [],
+      "timing": {
+        "section": "observe",
+        "start_minute": 11,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 7,
+      "key": "repair-result",
+      "title": "One retry policy changes the account twice.",
+      "kind": "explanation",
+      "notes": "Contrast the two simulated retry policies from Step 2: a fresh operation_id creates two memberships, whereas reusing the operation_id and reading onboarding_status leaves one.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "One retry policy changes the account twice",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/loop.py"
+      ],
+      "evidence": [
+        "visual-v030-pending-timeout.png"
+      ],
+      "timing": {
+        "section": "observe",
+        "start_minute": 14,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 8,
+      "key": "scorer-cases",
+      "title": "The same confident reply can accompany four account states.",
+      "kind": "explanation",
+      "notes": "Step 3 prompt before clicking Run evaluation and ARIA check: show why the deterministic state check rejects no-refund, partial-refund, and double-refund ledgers even when the reply sounds confident.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "The same confident reply can accompany four account states",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/teaching.py"
+      ],
+      "evidence": [
+        "evidence/pending-retry-repair.json"
+      ],
+      "timing": {
+        "section": "evals",
+        "start_minute": 18,
+        "duration_minutes": 6
+      },
+      "answer": null
+    },
+    {
+      "number": 9,
+      "key": "aria-investigate-response",
+      "title": "Read one claim in the recorded response",
+      "kind": "aria-investigation",
+      "notes": "While Step 3 publishes to Forge EvalTables (~45 seconds), review ARIA's live investigation and click its cited Agent Lens conversation to verify whether read_skill succeeded.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "Check one billing ticket: what changed in the account, what did the employee claim, and did read_skill occur before the procedure was used?",
+      "exercise": null,
+      "source": [
+        "scripts/aria_storyboard.py",
+        "src/forge_workshop_kit/assets/aria/pending_inc/investigate.json"
+      ],
+      "evidence": [
+        "https://forge.coreweave.com/agent-lens/wandb/forge-workshop-kit/conversations/c2458ce8b6bb52274d29b5c5a691424b"
+      ],
+      "timing": {
+        "section": "evals",
+        "start_minute": 24,
+        "duration_minutes": 6
+      },
+      "answer": null
+    },
+    {
+      "number": 10,
+      "key": "editor",
+      "title": "Management would like to automate management.",
+      "kind": "explanation",
+      "notes": "Step 4 prompt before clicking Run manual vs. editor agent: participants edit the verification skill on the left while the editor agent proposes a bounded harness revision on the right.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "Management would like to automate management",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/loop.py"
+      ],
+      "evidence": [
+        "evidence/v030-pending-rehearsal.json"
+      ],
+      "timing": {
+        "section": "improve",
+        "start_minute": 30,
+        "duration_minutes": 6
+      },
+      "answer": null
+    },
+    {
+      "number": 11,
+      "key": "branch-3",
+      "title": "Test a changed procedure on the same ticket",
+      "kind": "technical-manual",
+      "notes": "Keep the branch diagram up during Step 4 compute (~90 seconds). Emphasize what stays frozen across branches: model, tools, fixtures, deterministic grader, and budget.",
+      "clicks": 0,
+      "technical_guide": "pending/changes",
+      "concept": "Compare the probe results before selecting a harness",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/loop.py"
+      ],
+      "evidence": [
+        "evidence/v030-pending-rehearsal.json"
+      ],
+      "timing": {
+        "section": "improve",
+        "start_minute": 36,
+        "duration_minutes": 7
+      },
+      "answer": null
+    },
+    {
+      "number": 12,
+      "key": "native-results",
+      "title": "Compare the same ticket in Forge.",
+      "kind": "explanation",
+      "notes": "Step 5 prompt before clicking Run held-out and generate Report: show how Native Evaluation Tables (Preview) compares starting, manual, and editor-selected harnesses on the same tickets.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "Compare the same ticket in Forge",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/grading.py"
+      ],
+      "evidence": [
+        "evidence/v030-pending-rehearsal.json"
+      ],
+      "timing": {
+        "section": "report",
+        "start_minute": 43,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 13,
+      "key": "final-result",
+      "title": "All three harnesses passed the four final cases.",
+      "kind": "explanation",
+      "notes": "Discuss the recorded 4/4 held-out tie honestly while Step 5 finishes (~90 seconds): separate account-state pass rates, grounded explanations, and tool-call counts.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "All three harnesses passed the four final cases",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/grading.py"
+      ],
+      "evidence": [
+        "evidence/v030-pending-rehearsal.json"
+      ],
+      "timing": {
+        "section": "report",
+        "start_minute": 46,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 14,
+      "key": "end",
+      "title": "Choose a workflow with an observable result to test.",
+      "kind": "explanation",
+      "notes": "Transition into the 35-minute Q&A: ask attendees to name one workflow in their own stack with an independently inspectable state check and one held-out case.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "Choose a workflow with an observable result to test",
+      "exercise": null,
+      "source": [
+        "scripts/pending_cells.py",
+        "src/forge_workshop_kit/pending/loop.py"
+      ],
+      "evidence": [
+        "evidence/v030-pending-rehearsal.json"
+      ],
+      "timing": {
+        "section": "report",
+        "start_minute": 49,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 15,
+      "key": "workshop-take-home",
+      "title": "Keep the notebook and workshop materials",
+      "kind": "workshop-sharing",
+      "notes": "Leave this slide visible throughout the 35-minute Q&A so attendees can reopen their saved notebook, inspect the recorded Report, or grab the 90-minute facilitator guide.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "workshop-take-home",
+      "exercise": null,
+      "source": "https://utm.io/uuH96",
+      "evidence": [
+        "evidence/v030-pending-rehearsal.json"
+      ],
+      "timing": {
+        "section": "report",
+        "start_minute": 52,
+        "duration_minutes": 3
+      },
+      "answer": null
+    }
+  ]
+}

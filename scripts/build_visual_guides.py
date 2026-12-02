@@ -147,9 +147,28 @@ def render(spec, destination, layout, exports=False):
                     "--formats", "svg,html,png,pdf" if exports else "svg,html"], check=True)
 
 
+def _mini_deck_map() -> tuple[dict[str, str], dict[str, list[str]]]:
+    manifest_path = ROOT / "src/forge_workshop_kit/workshops.json"
+    if not manifest_path.is_file():
+        return {}, {}
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    mini_to_parent: dict[str, str] = {}
+    parent_to_minis: dict[str, list[str]] = {}
+    for entry in manifest.get("mini_workshops", []):
+        deck = entry.get("authoring", {}).get("deck", {})
+        directory = deck.get("directory")
+        parent = deck.get("parent_deck")
+        if directory and parent:
+            mini_to_parent[directory] = parent
+            parent_to_minis.setdefault(parent, []).append(directory)
+    return mini_to_parent, parent_to_minis
+
+
 def build(*, only=(), exports=False, output=None, site=None):
     index = json.loads((SOURCE / "index.json").read_text(encoding="utf-8"))
-    selected = [row for row in index["workshops"] if not only or row["slug"] in only]
+    mini_to_parent, parent_to_minis = _mini_deck_map()
+    resolved_only = {mini_to_parent.get(item, item) for item in only}
+    selected = [row for row in index["workshops"] if not resolved_only or row["slug"] in resolved_only]
     output = Path(output or ROOT / "dist/visual-guides").resolve()
     site = Path(site or ROOT / "dist/decks/site").resolve()
     BUNDLED.mkdir(parents=True, exist_ok=True)
@@ -177,6 +196,13 @@ def build(*, only=(), exports=False, output=None, site=None):
                 shutil.rmtree(deck)
             shutil.copytree(destination / "slide", deck / "slide")
             shutil.copyfile(destination / "spec.json", deck / "spec.json")
+            for mini_dir in parent_to_minis.get(slug, []):
+                if (ROOT / "decks" / mini_dir).is_dir():
+                    mini_deck = ROOT / "decks" / mini_dir / "public/guides" / slug / identifier
+                    if mini_deck.exists():
+                        shutil.rmtree(mini_deck)
+                    shutil.copytree(destination / "slide", mini_deck / "slide")
+                    shutil.copyfile(destination / "spec.json", mini_deck / "spec.json")
             receipts.append({"workshop": slug, "id": identifier, "spec": relative,
                              "sha256": hashlib.sha256(spec.read_bytes()).hexdigest()})
         poster = SOURCE / workshop["poster"]
