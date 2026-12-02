@@ -4,13 +4,13 @@ import argparse
 from pathlib import Path
 
 from notebook_builder import Cell, render
-from release_support import notebook_header, templates
+from release_support import notebook_entries, notebook_header
 
 from forge_workshop_kit.authoring import bind_cells, load_cells
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--only", choices=[row["slug"] for row in templates()])
+parser.add_argument("--only", choices=[row["slug"] for row in notebook_entries()])
 selected = parser.parse_args().only
 
 
@@ -18,7 +18,9 @@ def save(name, title, cells):
     if selected and name != selected + ".py":
         return
     header = notebook_header(Path(name).stem, title)
-    (ROOT / "notebooks" / name).write_text(
+    destination = ROOT / "notebooks" / name
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
         header
         + render(bind_cells(Path(name).stem, cells))
         + '\nif __name__ == "__main__":\n    app.run()\n',
@@ -27,9 +29,10 @@ def save(name, title, cells):
     )
 
 
-for row in templates():
+for row in notebook_entries():
     if row.get("authoring", {}).get("cells_module") and selected in (None, row["slug"]):
-        save(row["slug"] + ".py", row["title"], load_cells(ROOT, row["slug"]))
+        notebook_rel = Path(row["authoring"].get("notebook", f"notebooks/{row['slug']}.py")).relative_to("notebooks")
+        save(notebook_rel.as_posix(), row["title"], load_cells(ROOT, row["slug"]))
 
 
 def add(code, hide=False):

@@ -29,11 +29,17 @@ def source_root(path=None):
 
 
 def metadata(root, slug):
-    rows = json.loads(
+    manifest = json.loads(
         (Path(root) / "src/forge_workshop_kit/workshops.json").read_text(encoding="utf-8")
-    )["templates"]
+    )
+    rows = [*manifest["templates"], *manifest.get("mini_workshops", [])]
     return next(
-        (row for row in rows if row["slug"] == slug or row["id"] == slug), None
+        (
+            row
+            for row in rows
+            if slug in (row["slug"], row["id"], row.get("mini_slug"))
+        ),
+        None,
     ) or _unknown(slug)
 
 

@@ -40,6 +40,14 @@ def templates():
     return json.loads((ROOT / "src/forge_workshop_kit/workshops.json").read_text(encoding="utf-8"))["templates"]
 
 
+def mini_workshops():
+    return json.loads((ROOT / "src/forge_workshop_kit/workshops.json").read_text(encoding="utf-8")).get("mini_workshops", [])
+
+
+def notebook_entries():
+    return [*templates(), *mini_workshops()]
+
+
 @cache
 def locked_requirements(extras=()):
     check_notebook_build_uv()
@@ -74,7 +82,7 @@ def locked_requirements(extras=()):
 
 def notebook_header(slug, title):
     project = project_metadata()
-    metadata = next(row for row in templates() if row["slug"] == slug)
+    metadata = next(row for row in notebook_entries() if row["slug"] == slug)
     version = project["version"]
     extras = tuple(metadata["extras"])
     extra_suffix = "[" + ",".join(extras) + "]" if extras else ""

@@ -29,6 +29,14 @@ The durations include coding, discussion, and breaks. Participants should be com
 
 The [deck library](https://ash0ts.github.io/forge-workshop-kit/) includes PDFs and editable slide sources. For a short demonstration rather than a full class, use the [demo guide](docs/current-demo-guide.md).
 
+### Mini workshops (90-minute live format)
+
+Mini workshops condense a full workshop into a 55-minute live walkthrough plus 35 minutes of discussion and Q&A, keeping total live model and evaluation compute around five minutes while visiting the same Forge records. Additional mini workshops register in [`workshops.json`](src/forge_workshop_kit/workshops.json) (`mini_workshops`) and appear in the [mini workshop library](https://ash0ts.github.io/forge-workshop-kit/mini/).
+
+| Mini workshop | Condensed 5-step flow | Time | Mini deck | Run guide |
+| --- | --- | --- | --- | --- |
+| [Pending, Inc. (Mini)](https://ash0ts.github.io/forge-workshop-kit/packet/start/mini-pending.html) | Connect and verify Agent Lens, run the timeout trap, score ledgers vs. replies with ARIA, test a manual skill against the editor agent, and publish a held-out EvalTables comparison and Forge Report. | 55m + 35m Q&A | [15 slides](https://ash0ts.github.io/forge-workshop-kit/mini/pending/) | [Runbook](docs/run-pending-mini.md) |
+
 Each workshop also has a [one-page poster](https://ash0ts.github.io/forge-workshop-kit/) and step-by-step diagrams shared by its notebook and deck. The [visual guide gallery](https://ash0ts.github.io/forge-workshop-kit/visual-language/) contains 36 step-by-step explanations from the six workshops. To use them in another project, install the standalone [teenage-engineering-visualizations skill](docs/technical-visuals.md). It includes its own fonts, renderer, examples, and export checks.
 
 ## Follow the work through Forge

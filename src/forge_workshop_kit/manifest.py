@@ -22,15 +22,27 @@ def list_workshops():
     return tuple(row for row in list_templates() if row["kind"] == "workshop")
 
 
+def list_mini_workshops():
+    """Return condensed 55-minute workshop editions without altering list_templates()."""
+    return tuple(deepcopy(_manifest().get("mini_workshops", [])))
+
+
+def get_mini_workshop(identifier):
+    for row in list_mini_workshops():
+        if identifier in (row["slug"], row.get("mini_slug"), row["id"]):
+            return row
+    raise ValueError(f"Unknown mini workshop: {identifier}")
+
+
 def get_workshop(workshop_id):
-    for row in list_templates():
+    for row in (*list_templates(), *list_mini_workshops()):
         if row["id"] == workshop_id:
             return row
     raise ValueError(f"Unknown workshop: {workshop_id}")
 
 
 def template(slug):
-    for row in list_templates():
+    for row in (*list_templates(), *list_mini_workshops()):
         if row["slug"] == slug:
             return row
     raise ValueError(f"Unknown notebook template: {slug}")
@@ -43,3 +55,7 @@ def authoring(slug):
 
 def deck_templates():
     return tuple(row for row in list_workshops() if row.get("authoring", {}).get("deck"))
+
+
+def mini_deck_templates():
+    return tuple(row for row in list_mini_workshops() if row.get("authoring", {}).get("deck"))

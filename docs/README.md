@@ -33,6 +33,14 @@ The [facilitator setup](setup.md#read-participant-progress) explains the saved r
 | Transit software factory | [Quick start](run-transit.md) · [Six-hour runbook](transit-facilitator.md) | [Data, coordinator, and build results](transit-workshop.md) |
 | Airline monitoring | [Quick start](run-airline_monitoring.md) · [Six-hour runbook](airline_monitoring-runbook.md) | [Qualification and native monitoring limitations](airline-monitoring-qualification.md), [data provenance](../src/forge_workshop_kit/assets/airline/provenance.json) |
 
+### Mini workshop runbooks
+
+Condensed 90-minute editions (`55m` live walkthrough + `35m` Q&A) share the parent workshop's simulator and recorded evidence while pre-filling boilerplate setup for live pacing:
+
+| Mini workshop | Schedule and cue sheet | Notebook and companion deck |
+| --- | --- | --- |
+| Pending, Inc. (Mini) | [90-minute run guide](run-pending-mini.md) | [`notebooks/pending_inc_mini.py`](../notebooks/pending_inc_mini.py) · [15-slide mini deck](https://ash0ts.github.io/forge-workshop-kit/mini/pending/) |
+
 [Data preparation](../data/README.md) links acquisition tools and immutable teaching bundles. [Advanced modules](advanced/README.md) cover optional training, release, and remote execution; their access checks are separate from the core workshops.
 
 ## Contribute or maintain

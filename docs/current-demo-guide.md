@@ -34,7 +34,7 @@ The agent handles a duplicate charge and an account-access request for a fiction
 5. **Compare the fresh tickets.** Open the [November 13 Pending Report](https://forge.coreweave.com/wandb/wandb/forge-workshop-kit/reports/pending-direct-teaching:-bc0ee4ab--VmlldzoxODMwMzUyNg==). All 12 state checks and explanation judgments pass. The changed skill did not improve these already-passing final scores. Retaining a version and testing a changed version are both visible in the branch history.
 6. **Discuss what changed.** Ask: “Which edit changed the tool sequence? Did that change improve either score?” The added checks changed behavior without raising the final scores. Ask participants to suggest a billing or access case that would test whether those checks are useful.
 
-For the full session, use the notebook's eight steps and the [current control reference](deck-guide.md#current-pending-exercise-references). Keep the account state and explanation judgment separate when discussing results.
+For the full session, use the notebook's eight steps and the [current control reference](deck-guide.md#current-pending-exercise-references). For a 90-minute live session (`55m` live walkthrough + `35m` Q&A), use the [Pending mini workshop guide](run-pending-mini.md) and `notebooks/pending_inc_mini.py`. Keep the account state and explanation judgment separate when discussing results.
 
 ## Solar forecasting in ten minutes
 

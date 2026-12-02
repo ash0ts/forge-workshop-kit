@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from release_support import ROOT, project_metadata, templates
+from release_support import ROOT, mini_workshops, notebook_entries, project_metadata, templates
 from release_support import sha256 as checksum
 
 
@@ -127,17 +127,18 @@ def build_aria_bundle(output, version, *, root=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", action="append", choices=[row["slug"] for row in templates()])
+    parser.add_argument("--only", action="append", choices=[row["slug"] for row in notebook_entries()])
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     version = project_metadata()["version"]
     output = (args.output or ROOT / "dist" / f"v{version}").resolve()
     output.mkdir(parents=True, exist_ok=True)
     selected = [row for row in templates() if not args.only or row["slug"] in args.only]
+    selected_minis = [row for row in mini_workshops() if not args.only or row["slug"] in args.only]
     from build_visual_guides import build as build_guides
     build_guides(exports=True)
     # Generation uses the same lockfile for copied and local notebooks.
-    for row in selected:
+    for row in [*selected, *selected_minis]:
         run([sys.executable, "scripts/build_notebooks.py", "--only", row["slug"]])
     run(["uv", "build", "--out-dir", str(output)])
     wheel = output / f"forge_workshop_kit-{version}-py3-none-any.whl"
@@ -150,6 +151,7 @@ def main():
         "wheel": check_distribution(wheel),
         "source_distribution": check_distribution(sdist),
         "templates": {},
+        "mini_workshops": {},
     }
     manifest["aria_investigations"] = build_aria_bundle(output, version)
     visual_downloads = ROOT / "dist/visual-guides/downloads"
@@ -158,60 +160,62 @@ def main():
         destination = output / source.name
         shutil.copyfile(source, destination)
         manifest["visual_materials"].append({"file": destination.name, "sha256": checksum(destination), "bytes": destination.stat().st_size})
-    for row in selected:
-        source = ROOT / "notebooks" / (row["slug"] + ".py")
-        destination = output / source.name
-        shutil.copyfile(source, destination)
-        html = output / (row["slug"] + ".html")
-        run([sys.executable, "-m", "marimo", "check", str(source)])
-        with tempfile.TemporaryDirectory(prefix="workshop-preview-") as directory:
-            environment = {
-                key: value
-                for key, value in os.environ.items()
-                if not any(
-                    token in key.upper() for token in ("API_KEY", "TOKEN", "SECRET", "PASSWORD")
+    for section_key, rows in (("templates", selected), ("mini_workshops", selected_minis)):
+        for row in rows:
+            notebook_rel = row.get("authoring", {}).get("notebook", f"notebooks/{row['slug']}.py")
+            source = ROOT / notebook_rel
+            destination = output / source.name
+            shutil.copyfile(source, destination)
+            html = output / (row["slug"] + ".html")
+            run([sys.executable, "-m", "marimo", "check", str(source)])
+            with tempfile.TemporaryDirectory(prefix="workshop-preview-") as directory:
+                environment = {
+                    key: value
+                    for key, value in os.environ.items()
+                    if not any(
+                        token in key.upper() for token in ("API_KEY", "TOKEN", "SECRET", "PASSWORD")
+                    )
+                }
+                environment.update(
+                    WANDB_MODE="disabled",
+                    WANDB_API_KEY="",
+                    WORKSHOP_STATE_DIR=directory,
+                    SUNPY_CONFIGDIR=directory,
+                    MPLCONFIGDIR=directory,
                 )
+                environment.pop("WORKSHOP_PROJECT", None)
+                environment.pop("WANDB_ENTITY", None)
+                environment.pop("WANDB_PROJECT", None)
+                environment.pop("WANDB_NOTEBOOK_COLLECTION", None)
+                environment.pop("WANDB_NOTEBOOK_ANCHOR_RUN", None)
+                run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "marimo",
+                        "export",
+                        "html",
+                        str(source),
+                        "--no-include-code",
+                        "--no-sandbox",
+                        "--force",
+                        "-o",
+                        str(html),
+                    ],
+                    env=environment,
+                )
+            manifest[section_key][row["slug"]] = {
+                "title": row["title"],
+                "workshop_id": row["id"],
+                "workflow_version": row["workflow_version"],
+                "source": {"file": destination.name, "sha256": checksum(destination)},
+                "html": {"file": html.name, "sha256": checksum(html)},
             }
-            environment.update(
-                WANDB_MODE="disabled",
-                WANDB_API_KEY="",
-                WORKSHOP_STATE_DIR=directory,
-                SUNPY_CONFIGDIR=directory,
-                MPLCONFIGDIR=directory,
-            )
-            environment.pop("WORKSHOP_PROJECT", None)
-            environment.pop("WANDB_ENTITY", None)
-            environment.pop("WANDB_PROJECT", None)
-            environment.pop("WANDB_NOTEBOOK_COLLECTION", None)
-            environment.pop("WANDB_NOTEBOOK_ANCHOR_RUN", None)
-            run(
-                [
-                    sys.executable,
-                    "-m",
-                    "marimo",
-                    "export",
-                    "html",
-                    str(source),
-                    "--no-include-code",
-                    "--no-sandbox",
-                    "--force",
-                    "-o",
-                    str(html),
-                ],
-                env=environment,
-            )
-        manifest["templates"][row["slug"]] = {
-            "title": row["title"],
-            "workshop_id": row["id"],
-            "workflow_version": row["workflow_version"],
-            "source": {"file": destination.name, "sha256": checksum(destination)},
-            "html": {"file": html.name, "sha256": checksum(html)},
-        }
     manifest["lock_sha256"] = checksum(ROOT / "uv.lock")
     (output / "release-manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    print(f"Built {len(selected)} templates in {output}. Nothing was published.")
+    print(f"Built {len(selected)} templates and {len(selected_minis)} mini workshops in {output}. Nothing was published.")
 
 
 if __name__ == "__main__":
