@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "workshop": "pending_inc_mini",
+  "overview": "technical-overview",
+  "sequences": [
+    {
+      "guide": "pending/harness",
+      "slide_key": "harness-inputs",
+      "states": 1
+    },
+    {
+      "guide": "pending/dispatch",
+      "slide_key": "loop-3",
+      "states": 1
+    },
+    {
+      "guide": "pending/changes",
+      "slide_key": "branch-3",
+      "states": 1
+    }
+  ],
+  "source": "visual-guides/index.json",
+  "runtime_changes": false
+}

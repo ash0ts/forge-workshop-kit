@@ -1,0 +1,10 @@
+{
+  "name": "pending-inc-mini-workshop-kit-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --port 3069",
+    "build": "slidev build",
+    "export": "slidev export --output forge-workshop-pending-inc-mini-slides.pdf --wait 2000"
+  }
+}

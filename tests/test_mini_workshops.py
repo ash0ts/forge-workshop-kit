@@ -261,3 +261,134 @@ def test_pending_mini_table_normalization_handles_mixed_ticket_spans():
     assert len(table.data) == 2
     assert normalized["starting"][0]["evidence"]["agent_lens"].endswith("/conv1")
     assert normalized["starting"][1]["prediction"]["questions_text"] == "Need confirmation?"
+
+
+def test_pending_mini_deck_storyboard_is_flattened_and_matches_slide_count():
+    deck_dir = ROOT / "decks/pending_mini"
+    slide_map = json.loads((deck_dir / "notes/slide-map.json").read_text(encoding="utf-8"))
+    slides_md = (deck_dir / "slides.md").read_text(encoding="utf-8")
+    coverage = json.loads((deck_dir / "notes/technical-guide-coverage.json").read_text(encoding="utf-8"))
+
+    assert slide_map["total_slides"] == 15
+    assert slide_map["main_slides"] == 15
+    assert slide_map["duration_minutes"] == 55
+    assert slide_map["qa_minutes"] == 35
+    assert all(row["clicks"] == 0 for row in slide_map["slides"])
+    assert "layout: default" in slides_md.split("\n---\n", 1)[0]
+    assert 'v-if="$clicks === 0"' not in slides_md
+    assert ':step="$clicks"' not in slides_md
+    assert slides_md.count(':step="0"') == 4
+    assert coverage["overview"] == "technical-overview"
+    assert all(seq["states"] == 1 for seq in coverage["sequences"])
+    assert "https://ash0ts.github.io/forge-workshop-kit/packet/start/mini-pending.html" in slides_md
+
+
+def test_pages_mini_section_and_hub_scale_to_multiple_mini_workshops(tmp_path):
+    import importlib.util
+    from html.parser import HTMLParser
+
+    class _Elements(HTMLParser):
+        def __init__(self, source: str):
+            super().__init__()
+            self.elements: list[tuple[str, dict]] = []
+            self.feed(source)
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            self.elements.append((tag, dict(attrs)))
+
+        def attributes(self, tag: str) -> list[dict]:
+            return [attrs for name, attrs in self.elements if name == tag]
+
+    spec = importlib.util.spec_from_file_location("build_decks", ROOT / "scripts/build_decks.py")
+    build_decks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build_decks)
+
+    pending_mini = get_mini_workshop("pending")
+    solar_mini = {
+        "slug": "solar_autoresearch_mini",
+        "mini_slug": "solar",
+        "parent_workshop": "solar_autoresearch",
+        "title": "Solar forecasting · 55-minute mini workshop",
+        "promise": "Inspect GOES X-ray inputs, repair scale mismatch, and compare Sweeps in 55 minutes.",
+        "duration": "90 min (55m live + 35m Q&A)",
+        "compute_summary": "~5 min live training and evaluation runtime",
+        "steps": [
+            ["setup", "Connect and inspect", "Inspect causal windows."],
+            ["search", "Sweep and repair", "Compare architectures and GOES scaling."],
+            ["report", "Held-out and Report", "Evaluate frozen test partition."],
+        ],
+        "authoring": {
+            "notebook": "notebooks/solar_autoresearch_mini.py",
+            "runbook": "docs/run-solar-mini.md",
+            "deck": {
+                "directory": "solar_mini",
+                "parent_deck": "solar",
+                "route": "mini/solar",
+                "title": "Solar forecasting · 55-minute mini workshop",
+                "file_stem": "forge-workshop-solar-mini-slides",
+                "slide_count": 15,
+            },
+        },
+        "recorded_links": {"report_url": "https://forge.coreweave.com/example/solar-report"},
+    }
+
+    for route, stem in (
+        ("mini/pending", "forge-workshop-pending-inc-mini-slides"),
+        ("mini/solar", "forge-workshop-solar-mini-slides"),
+    ):
+        route_dir = tmp_path / route
+        route_dir.mkdir(parents=True)
+        (route_dir / "index.html").write_text("<!doctype html><title>Mini</title>", encoding="utf-8")
+        (route_dir / f"{stem}.pdf").write_bytes(b"%PDF-test")
+
+    build_decks.write_library_index(
+        tmp_path,
+        [{"slug": "pending", "title": "Pending, Inc."}, {"slug": "solar", "title": "Solar forecasting"}],
+        available_minis=[pending_mini, solar_mini],
+    )
+
+    root_html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    hub_html = (tmp_path / "mini/index.html").read_text(encoding="utf-8")
+    root_page = _Elements(root_html)
+    hub_page = _Elements(hub_html)
+
+    assert len(root_page.attributes("video")) == 1
+    assert all(
+        row.get("width") == "1200" and row.get("height") == "1500"
+        for row in root_page.attributes("img")
+    )
+    assert all(
+        row.get("width") == "1200" and row.get("height") == "1500"
+        for row in hub_page.attributes("img")
+    )
+    assert 'id="mini-workshops"' in root_html
+    assert 'id="mini-pending"' in root_html
+    assert 'id="mini-solar"' in root_html
+    assert 'href="mini/pending/"' in root_html
+    assert 'href="mini/solar/"' in root_html
+    assert 'href="packet/start/mini-pending.html"' in root_html
+    assert 'href="packet/start/mini-solar.html"' in root_html
+    assert "2 mini workshops" in hub_html
+    assert 'href="pending/"' in hub_html
+    assert 'href="solar/"' in hub_html
+
+
+def test_share_packet_mini_start_page_and_companion_link():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_share_packet", ROOT / "scripts/build_share_packet.py")
+    packet = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(packet)
+
+    pending_mini = get_mini_workshop("pending")
+    mini_start = packet.mini_notebook_start_body(pending_mini, {"url": "https://example.com/report"})
+    assert 'href="../notebooks/pending_inc_mini.py" download' in mini_start
+    assert "marimo edit --sandbox pending_inc_mini.py" in mini_start
+    assert "marimo run --sandbox pending_inc_mini.py" in mini_start
+    assert 'href="../../mini/pending/"' in mini_start
+    assert 'href="../docs/run-pending-mini.html"' in mini_start
+
+    pending_full = template("pending_inc")
+    full_start = packet.notebook_start_body(pending_full, {"url": "https://example.com/report"})
+    assert 'href="mini-pending.html"' in full_start
+

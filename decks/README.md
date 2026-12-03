@@ -1,6 +1,6 @@
 # Workshop decks
 
-The six decks share one pinned Slidev installation. Each workshop keeps its own storyboard, diagrams, photographs, product captures, and presenter notes.
+The six core workshop decks and companion mini-workshop decks share one pinned Slidev installation. Each workshop keeps its own storyboard, diagrams, photographs, product captures, and presenter notes.
 
 A single-deck source download contains only its selected workshop. Use that directory name in the example commands below; the other workshop links open their repository guides.
 
@@ -12,6 +12,14 @@ A single-deck source download contains only its selected workshop. Use that dire
 | `inspection` | Visual inspection | [Inspection workshop](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/inspection/README.md) |
 | `transit` | Transit software factory | [Transit workshop](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/transit/README.md) |
 | `airline_monitoring` | Airline monitoring | [Airline workshop](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/airline_monitoring/README.md) |
+
+### Mini workshop decks (90-minute live format)
+
+Mini workshop decks are compiled declaratively from their parent storyboard via [`scripts/mini_deck_storyboard.py`](../scripts/mini_deck_storyboard.py) and `mini_workshops` in [`workshops.json`](../src/forge_workshop_kit/workshops.json), publishing to `/mini/<mini_slug>/` on GitHub Pages.
+
+| Deck directory | Published route | Companion notebook and run guide |
+|---|---|---|
+| `pending_mini` | `mini/pending/` | [Pending, Inc. 55-minute mini deck](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/pending_mini/README.md) · [`notebooks/pending_inc_mini.py`](../notebooks/pending_inc_mini.py) · [`docs/run-pending-mini.md`](../docs/run-pending-mini.md) |
 
 ## Preview a deck
 

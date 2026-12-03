@@ -98,8 +98,115 @@ def notebook_start_body(row, report):
         '<details><summary>Contributors: run from the complete source checkout</summary>'
         '<p>Install Git, uv, and Python 3.11–3.13, then run:</p>'
         f'<pre class="setup-commands"><code>{html.escape(checkout)}</code></pre></details>'
+        + _companion_mini_note(row["slug"]) +
         '<p><a href="../docs/setup.html">Setup and saved-work recovery</a> · '
         f'<a href="../docs/run-{slug}.html">Facilitator instructions</a></p>'
+    )
+
+
+def _companion_mini_note(parent_slug):
+    manifest = json.loads((ROOT / "src/forge_workshop_kit/workshops.json").read_text(encoding="utf-8"))
+    matches = [row for row in manifest.get("mini_workshops", []) if row.get("parent_workshop") == parent_slug]
+    if not matches:
+        return ""
+    entry = matches[0]
+    mini_slug = entry["mini_slug"]
+    route = entry["authoring"]["deck"].get("route", entry["authoring"]["deck"]["directory"]).strip("/")
+    runbook_stem = Path(entry["authoring"]["runbook"]).stem
+    return (
+        f'<p><strong>Running a 90-minute live session?</strong> '
+        f'<a href="mini-{html.escape(mini_slug, quote=True)}.html">Start the 55-minute mini notebook</a> · '
+        f'<a href="../../{html.escape(route, quote=True)}/">15-slide mini deck</a> · '
+        f'<a href="../docs/{html.escape(runbook_stem, quote=True)}.html">90-minute facilitator guide</a>.</p>'
+    )
+
+
+def _step_title_summary(step):
+    if isinstance(step, dict):
+        return step["title"], step.get("summary", "")
+    return step[1], step[2] if len(step) > 2 else ""
+
+
+def mini_notebook_start_body(entry, report=None):
+    """Build the participant and presenter start page for a 90-minute mini workshop."""
+    report = report or {}
+    deck = entry["authoring"]["deck"]
+    mini_slug = entry["mini_slug"]
+    parent_deck = deck.get("parent_deck") or mini_slug
+    route = deck.get("route", deck["directory"]).strip("/")
+    notebook = Path(entry["authoring"]["notebook"])
+    runbook_stem = Path(entry["authoring"]["runbook"]).stem
+    slides_count = deck.get("slide_count", 15)
+    duration = entry.get("duration", "90 min (55m live + 35m Q&A)")
+    compute = entry.get("compute_summary", "~5 min live model and evaluation runtime")
+    recorded = entry.get("recorded_links", {})
+    report_url = recorded.get("report_url") or report.get("url", "")
+    evaltables_url = recorded.get("evaltables_sprint_url") or recorded.get("evaltables_heldout_url", "")
+    traces_url = recorded.get("traces_url", "")
+    evaluations_url = recorded.get("evaluations_url", "")
+
+    extras = " ".join(f"--extra {extra}" for extra in entry.get("extras", []))
+    launch = (
+        "uvx --from wandb==0.31.0 wandb login --host https://api.wandb.ai --verify\n"
+        f"uvx --from marimo==0.25.2 marimo edit --sandbox {notebook.name}"
+    )
+    presenter_launch = f"uvx --from marimo==0.25.2 marimo run --sandbox {notebook.name}"
+    checkout = (
+        "git clone https://github.com/ash0ts/forge-workshop-kit.git\n"
+        "cd forge-workshop-kit\n"
+        f"uv sync --frozen {extras}\n"
+        f"uv run {extras} wandb login --host https://api.wandb.ai --verify\n"
+        f"uv run {extras} marimo edit {notebook}"
+    )
+    steps_html = "".join(
+        f'<li><strong>{html.escape(_step_title_summary(step)[0])}:</strong> {html.escape(_step_title_summary(step)[1])}</li>'
+        for step in entry.get("steps", [])
+    )
+    recorded_items = [
+        (report_url, "Recorded learning Report"),
+        (evaltables_url, "Native Forge EvalTables comparison"),
+        (traces_url, "Recorded Weave Traces"),
+        (evaluations_url, "Recorded Weave Evaluations"),
+    ]
+    recorded_links_html = " · ".join(
+        f'<a href="{html.escape(url, quote=True)}">{html.escape(label)}</a>'
+        for url, label in recorded_items
+        if url
+    )
+    return (
+        '<nav><a href="../index.html#mini-workshops">All workshop materials</a> · '
+        '<a href="../../mini/">90-minute mini workshops</a></nav>'
+        f'<h1>Start {html.escape(entry["title"])}</h1>'
+        f'<p><strong>Format:</strong> {html.escape(duration)} · {html.escape(compute)}.</p>'
+        f'<p>{html.escape(entry.get("promise") or entry.get("situation") or entry["title"])}</p>'
+        '<h2>Download and open the mini notebook</h2>'
+        '<p><strong>Current runtime: v0.12.0.</strong> Save the single-file Python notebook locally. '
+        'Opening the file starts zero model calls; each of the five steps has an explicit run button.</p>'
+        f'<div class="actions"><a href="../notebooks/{notebook.name}" download>Download {html.escape(notebook.name)} (.py)</a>'
+        f'<a href="../../{html.escape(route, quote=True)}/">Open the {slides_count}-slide mini deck</a>'
+        f'<a href="../docs/{html.escape(runbook_stem, quote=True)}.html">90-minute facilitator guide</a>'
+        + (f'<a href="{html.escape(report_url, quote=True)}">Read the learning Report</a>' if report_url else '')
+        + '</div>'
+        '<h2>Launch in marimo</h2><ol>'
+        '<li>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, save '
+        f'<code>{html.escape(notebook.name)}</code> in a folder you will keep, and open a terminal there.</li>'
+        '<li>Sign in to W&amp;B with your own credentials, then launch the editable notebook:</li></ol>'
+        f'<pre class="setup-commands"><code>{html.escape(launch)}</code></pre>'
+        '<p>Click <strong>Run all</strong> once to render the five step cards without running any model requests. '
+        'If you are presenting from the podium in clean app view, run:</p>'
+        f'<pre class="setup-commands"><code>{html.escape(presenter_launch)}</code></pre>'
+        + (f'<h2>Five live steps</h2><ol>{steps_html}</ol>' if steps_html else '')
+        + (f'<h2>Recorded Forge reference surfaces</h2><p>{recorded_links_html}</p>' if recorded_links_html else '')
+        + '<details><summary>A managed laptop reports an UnknownIssuer certificate error</summary>'
+        '<p>Tell uv to use your operating system’s trusted certificates, then rerun the launch command. '
+        'On macOS or Linux:</p><pre><code>export UV_SYSTEM_CERTS=true</code></pre>'
+        '<p>In PowerShell:</p><pre><code>$env:UV_SYSTEM_CERTS = "true"</code></pre></details>'
+        '<details><summary>Contributors: run from the complete source checkout</summary>'
+        '<p>Install Git, uv, and Python 3.11–3.13, then run:</p>'
+        f'<pre class="setup-commands"><code>{html.escape(checkout)}</code></pre></details>'
+        '<p><a href="../docs/setup.html">Setup and saved-work recovery</a> · '
+        f'<a href="{html.escape(parent_deck, quote=True)}.html">Full 4-hour {html.escape(parent_deck)} notebook</a> · '
+        f'<a href="../docs/{html.escape(runbook_stem, quote=True)}.html">90-minute facilitator cue sheet</a></p>'
     )
 
 
@@ -131,15 +238,17 @@ def build(site, *, pdf=False):
         if path.is_file():
             copy(path, "fonts/" + path.name)
 
-    templates = json.loads((ROOT / "src/forge_workshop_kit/workshops.json").read_text())["templates"]
-    templates = [row for row in templates if row.get("authoring", {}).get("deck")]
+    manifest_json = json.loads((ROOT / "src/forge_workshop_kit/workshops.json").read_text())
+    templates = [row for row in manifest_json["templates"] if row.get("authoring", {}).get("deck")]
+    mini_workshops = [row for row in manifest_json.get("mini_workshops", []) if row.get("authoring", {}).get("deck")]
     reports = json.loads((ROOT / "reports/published.json").read_text())["reports"]
     sharing = json.loads((ROOT / "docs/share-links.json").read_text())["links"]
     documents = ["docs/workshop-overview.md", "docs/use-the-workshops.md", "docs/setup.md",
                  "docs/current-demo-guide.md", "docs/deck-guide.md", "docs/recorded-results.md",
                  "docs/facilitator-start.md", "docs/share-links.md", "docs/video-production.md",
                  *[f'docs/run-{row["authoring"]["deck"]["directory"]}.md' for row in templates],
-                 "next-up.md", *[row["authoring"]["runbook"] for row in templates]]
+                 "next-up.md", *[row["authoring"]["runbook"] for row in templates],
+                 *[row["authoring"]["runbook"] for row in mini_workshops if row.get("authoring", {}).get("runbook")]]
     documents = list(dict.fromkeys(documents))
     bundled = {path: "docs/" + Path(path).stem + ".html" for path in documents}
     render_inputs = [{"path": path, "text": (ROOT / path).read_text(), "base": GITHUB,
@@ -210,6 +319,81 @@ def build(site, *, pdf=False):
             f'<p>Share this workshop<br><a href="{share_url}">{share_url.removeprefix("https://")}</a></p>'
             '</div></div></article>'
         )
+    mini_cards, mini_catalog = [], []
+    for entry in mini_workshops:
+        deck = entry["authoring"]["deck"]
+        mini_slug = entry["mini_slug"]
+        parent_deck = deck.get("parent_deck") or mini_slug
+        route = deck.get("route", deck["directory"]).strip("/")
+        stem = deck["file_stem"]
+        slides_count = deck.get("slide_count", 15)
+        report = reports.get("airline" if parent_deck == "airline_monitoring" else parent_deck, {})
+        recorded = entry.get("recorded_links", {})
+        report_url = recorded.get("report_url") or report.get("url", "")
+        evaltables_url = recorded.get("evaltables_sprint_url") or recorded.get("evaltables_heldout_url", "")
+        pdf_source = site / route / f"{stem}.pdf"
+        pdf_link = f"{PUBLIC}/{route}/{stem}.pdf"
+        if pdf_source.exists():
+            copy(pdf_source, "decks/" + pdf_source.name)
+            pdf_count += 1
+            pdf_link = f"decks/{pdf_source.name}"
+        elif pdf:
+            raise FileNotFoundError(f"Build the mini deck PDF first: {pdf_source}")
+        runbook = "docs/" + Path(entry["authoring"]["runbook"]).stem + ".html"
+        notebook_path = Path(entry["authoring"]["notebook"])
+        copy(ROOT / notebook_path, "notebooks/" + notebook_path.name)
+        start_link = f"start/mini-{mini_slug}.html"
+        write(start_link, page(f"Start {entry['title']}", mini_notebook_start_body(entry, report), prefix="../"))
+        deck_url = f"{PUBLIC}/{route}/"
+        mini_catalog.append(
+            {
+                "workshop": entry["slug"],
+                "mini_slug": mini_slug,
+                "parent_workshop": entry.get("parent_workshop"),
+                "deck": deck["directory"],
+                "route": route,
+                "title": entry["title"],
+                "duration": entry.get("duration", "90 min (55m live + 35m Q&A)"),
+                "compute_summary": entry.get("compute_summary", ""),
+                "report": report_url,
+                "evaltables": evaltables_url,
+                "start": start_link,
+                "pdf": pdf_link,
+                "deck_url": deck_url,
+                "runbook": runbook,
+            }
+        )
+        links = [
+            *(([(report_url, "Read the example")]) if report_url else []),
+            (deck_url, f"Present {slides_count}-slide mini deck"),
+            (pdf_link, "Mini deck PDF"),
+            (start_link, "Start mini notebook"),
+            (runbook, "90-minute facilitator guide"),
+            *(([(evaltables_url, "Forge EvalTables")]) if evaltables_url else []),
+            (f"{PUBLIC}/{route}/{stem}-source.zip", "Editable deck source"),
+        ]
+        actions = "".join(f'<a href="{html.escape(url, quote=True)}">{html.escape(label)}</a>' for url, label in links)
+        step_summary = " · ".join(
+            f"{idx}. {html.escape(_step_title_summary(step)[0])}"
+            for idx, step in enumerate(entry.get("steps", []), start=1)
+        )
+        mini_cards.append(
+            f'<article id="mini-{html.escape(mini_slug)}"><img src="assets/{html.escape(parent_deck)}.svg" '
+            f'alt="Illustrated setting for {html.escape(entry["title"], quote=True)}">'
+            f'<div class="card-body"><p class="eyebrow">{html.escape(entry.get("duration", "90 MIN").upper())} · ~5M LIVE COMPUTE</p>'
+            f'<h3>{html.escape(entry["title"])}</h3><p>{html.escape(entry.get("promise") or entry.get("situation") or entry["title"])}</p>'
+            + (f'<p class="data">Steps: {step_summary}</p>' if step_summary else '')
+            + f'<div class="actions">{actions}</div></div></article>'
+        )
+    mini_section = (
+        '<section id="mini-workshops" aria-labelledby="mini-choices">'
+        '<h2 id="mini-choices">90-minute mini workshops</h2>'
+        '<p>Condensed live editions pair five guided marimo steps (~5 minutes of live model and evaluation runtime) '
+        'with a 15-slide companion deck and 35 minutes of Q&amp;A.</p>'
+        f'<div class="catalog">{"".join(mini_cards)}</div></section>'
+        if mini_cards
+        else ""
+    )
     brief = '<p class="eyebrow">FORGE WORKSHOP KIT · WORKSHOP GUIDE</p>' + bodies["brief"]
     write("brief.html", page("Forge workshop guide", brief))
     body = (
@@ -224,13 +408,16 @@ def build(site, *, pdf=False):
         '<div class="actions primary"><a href="docs/setup.html">Setup instructions</a>'
         '<a href="workshop-materials.zip" download>Download the materials</a>'
         '<a href="brief.pdf">Workshop guide PDF</a>'
-        '<a href="docs/facilitator-start.html">Facilitate a session</a></div></header>'
+        '<a href="docs/facilitator-start.html">Facilitate a session</a>'
+        + ('<a href="#mini-workshops">90-minute mini workshops</a>' if mini_cards else '')
+        + '</div></header>'
         '<section class="start"><h2>Start with one example</h2>'
         '<p>Open its Report to see the input, the changed code, and one recorded outcome. The deck and PDF supply a fallback '
         'when a live product page needs access.</p><p>Live exercises use the participant’s own Forge project '
         'and credentials. The $8 notebook inference allowance is adjustable. Compute, ARIA, and native '
         'tag judging have separate billing. <a href="docs/setup.html">Read the setup instructions</a>.</p></section>'
         f'<section aria-labelledby="choices"><h2 id="choices">Choose the project</h2><div class="catalog">{"".join(cards)}</div></section>'
+        + mini_section +
         '<footer><p>Airline’s AI Alignment and prepared Insights activities remain unqualified. '
         'Use its recorded demonstration and keep missing judgments visible. '
         '<a href="docs/next-up.html">Current readiness</a> · '
@@ -258,7 +445,7 @@ def build(site, *, pdf=False):
     payloads = sorted(payloads)
     manifest = {"source_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip(),
                 "source_has_uncommitted_changes": bool(subprocess.run(["git", "status", "--porcelain", "--", "docs", "notebooks", "next-up.md", "scripts/build_share_packet.py", "scripts/render_share_packet.mjs", "decks/share-packet.css", "reports/published.json", "src/forge_workshop_kit/workshops.json", "visual-guides", "skills/teenage-engineering-visualizations/assets/fonts"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()),
-                "workshops": catalog, "files": [{"file": str(p.relative_to(target)), "bytes": p.stat().st_size,
+                "workshops": catalog, "mini_workshops": mini_catalog, "files": [{"file": str(p.relative_to(target)), "bytes": p.stat().st_size,
                 "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in payloads]}
     (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     with zipfile.ZipFile(target / "workshop-materials.zip", "w", compression=zipfile.ZIP_DEFLATED) as archive:

@@ -14,14 +14,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "src/forge_workshop_kit/workshops.json"
-DECKS = {
+_MANIFEST_DATA = json.loads(MANIFEST.read_text(encoding='utf-8'))
+CORE_DECKS = {
     row["authoring"]["deck"]["directory"]: {
         "title": row["authoring"]["deck"]["title"],
         "filename": row["authoring"]["deck"]["file_stem"],
+        "route": row["authoring"]["deck"]["directory"],
+        "parent_deck": None,
+        "is_mini": False,
+        "entry": row,
     }
-    for row in json.loads(MANIFEST.read_text(encoding='utf-8'))["templates"]
+    for row in _MANIFEST_DATA["templates"]
     if row.get("authoring", {}).get("deck")
 }
+MINI_DECKS = {
+    row["authoring"]["deck"]["directory"]: {
+        "title": row["authoring"]["deck"]["title"],
+        "filename": row["authoring"]["deck"]["file_stem"],
+        "route": row["authoring"]["deck"].get("route", row["authoring"]["deck"]["directory"]).strip("/"),
+        "parent_deck": row["authoring"]["deck"].get("parent_deck"),
+        "is_mini": True,
+        "entry": row,
+    }
+    for row in _MANIFEST_DATA.get("mini_workshops", [])
+    if row.get("authoring", {}).get("deck")
+}
+DECKS = {**CORE_DECKS, **MINI_DECKS}
 
 SOURCE_ITEMS = (
     "README.md",
@@ -50,33 +68,65 @@ def archive(path, source, items):
 
 
 def source_archive(path, deck, slug):
+    settings = DECKS[slug]
+    guide_slug = settings.get("parent_deck") or slug
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
         for name in SOURCE_ITEMS:
             item = deck / name
+            if not item.exists():
+                continue
             for file in sorted(item.rglob("*") if item.is_dir() else [item]):
                 if file.is_file() and "__pycache__" not in file.parts:
                     bundle.write(file, Path("decks") / slug / file.relative_to(deck))
-        for name in ("build_decks.py", "build_visual_guides.py", "technical_guide_storyboard.py", "scene_storyboard.py", "share_storyboard.py", "build_share_links.py", "render_share_qr.mjs", "validate_deck.mjs", "check_deck_pdf.py", "check_deck_assets.py", "serve_deck.py", "aria_storyboard.py"):
+        if settings.get("is_mini") and guide_slug != slug:
+            parent_deck_dir = ROOT / "decks" / guide_slug
+            for name in SOURCE_ITEMS:
+                item = parent_deck_dir / name
+                if not item.exists():
+                    continue
+                for file in sorted(item.rglob("*") if item.is_dir() else [item]):
+                    if file.is_file() and "__pycache__" not in file.parts:
+                        bundle.write(file, Path("decks") / guide_slug / file.relative_to(parent_deck_dir))
+        script_names = (
+            "build_decks.py",
+            "build_visual_guides.py",
+            "technical_guide_storyboard.py",
+            "scene_storyboard.py",
+            "share_storyboard.py",
+            "mini_deck_storyboard.py",
+            "build_share_links.py",
+            "render_share_qr.mjs",
+            "validate_deck.mjs",
+            "check_deck_pdf.py",
+            "check_deck_assets.py",
+            "serve_deck.py",
+            "aria_storyboard.py",
+        )
+        for name in script_names:
             bundle.write(ROOT / "scripts" / name, Path("scripts") / name)
         for path in sorted((ROOT / "scripts").glob("illustrate_*.py")):
             bundle.write(path, Path("scripts") / path.name)
         for name in ("README.md", "package.json", "package-lock.json", "scripts/deck.mjs", "aria.css", "technical-manual.css", "technical-manual-tokens.css", "workshop-scenes.css", "workshop-sharing.css", "share-packet.css", "components/TechnicalGuide.vue"):
             bundle.write(ROOT / "decks" / name, Path("decks") / name)
         bundle.write(ROOT / "docs/share-links.json", "docs/share-links.json")
-        for directory in (ROOT / "skills", ROOT / "visual-guides" / slug, ROOT / "visual-guides/media", ROOT / "visual-guides/scenes"):
+        for directory in (ROOT / "skills", ROOT / "visual-guides" / guide_slug, ROOT / "visual-guides/media", ROOT / "visual-guides/scenes"):
             for file in sorted(directory.rglob("*")):
                 if file.is_file() and not {"node_modules", "__pycache__", ".DS_Store"}.intersection(file.parts):
                     bundle.write(file, file.relative_to(ROOT))
         guides = json.loads((ROOT / "visual-guides/index.json").read_text(encoding="utf-8"))
-        guides["workshops"] = [row for row in guides["workshops"] if row["slug"] == slug]
+        guides["workshops"] = [row for row in guides["workshops"] if row["slug"] == guide_slug]
         bundle.writestr("visual-guides/index.json", json.dumps(guides, indent=2) + "\n")
         manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
         manifest["templates"] = [
             row for row in manifest["templates"]
+            if row.get("authoring", {}).get("deck", {}).get("directory") == guide_slug
+        ]
+        manifest["mini_workshops"] = [
+            row for row in manifest.get("mini_workshops", [])
             if row.get("authoring", {}).get("deck", {}).get("directory") == slug
         ]
         bundle.writestr("src/forge_workshop_kit/workshops.json", json.dumps(manifest, indent=2) + "\n")
-        aria_slug = {"pending": "pending_inc", "solar": "solar_autoresearch", "routing": "request_routing", "inspection": "visual_inspection", "transit": "transit_factory", "airline_monitoring": "airline_monitoring"}[slug]
+        aria_slug = {"pending": "pending_inc", "solar": "solar_autoresearch", "routing": "request_routing", "inspection": "visual_inspection", "transit": "transit_factory", "airline_monitoring": "airline_monitoring"}[guide_slug]
         aria_path = ROOT / "src/forge_workshop_kit/assets/aria" / aria_slug
         if aria_path.exists():
             for file in sorted(aria_path.rglob("*")):
@@ -175,12 +225,129 @@ def prepare_browser_files(directory, title, *, offline=False, pdf=None):
             "Opening the deck starts no inference or training.\n", encoding="utf-8")
 
 
-def write_library_index(directory, available):
+def _step_title_summary(step):
+    if isinstance(step, dict):
+        return step["title"], step.get("summary", "")
+    return step[1], step[2] if len(step) > 2 else ""
+
+
+def _render_mini_articles(directory, minis, reports, *, from_mini_hub=False):
+    prefix = "../" if from_mini_hub else ""
+    cards = []
+    for index, entry in enumerate(minis, start=1):
+        mini_slug = entry["mini_slug"]
+        deck_cfg = entry["authoring"]["deck"]
+        route = deck_cfg.get("route", deck_cfg["directory"]).strip("/")
+        parent_deck = deck_cfg.get("parent_deck") or mini_slug
+        stem = deck_cfg["file_stem"]
+        runbook_stem = Path(entry["authoring"]["runbook"]).stem
+        slides_count = deck_cfg.get("slide_count", 15)
+        duration = entry.get("duration", "90 min (55m live + 35m Q&A)")
+        compute = entry.get("compute_summary", "~5 min live model and evaluation runtime")
+        recorded = entry.get("recorded_links", {})
+        parent_report = reports.get("airline" if parent_deck == "airline_monitoring" else parent_deck, {})
+        report_url = recorded.get("report_url") or parent_report.get("url", "")
+        evaltables_url = recorded.get("evaltables_sprint_url") or recorded.get("evaltables_heldout_url", "")
+
+        deck_href = f"{mini_slug}/" if from_mini_hub else f"{route}/"
+        start_href = f"{prefix}packet/start/mini-{mini_slug}.html"
+        guide_href = f"{prefix}packet/docs/{runbook_stem}.html"
+        action_parts = []
+        if report_url:
+            action_parts.append(f'<a href="{html.escape(report_url, quote=True)}">Read the learning Report</a>')
+        action_parts.append(f'<a href="{html.escape(deck_href, quote=True)}">{slides_count}-slide mini deck</a>')
+        action_parts.append(f'<a href="{html.escape(start_href, quote=True)}">Start mini notebook</a>')
+        action_parts.append(f'<a href="{html.escape(guide_href, quote=True)}">90-minute run guide</a>')
+        if evaltables_url:
+            action_parts.append(f'<a href="{html.escape(evaltables_url, quote=True)}">Forge EvalTables</a>')
+        actions = " · ".join(action_parts)
+
+        downloads = [(f"{stem}.pdf", "Deck PDF"), (f"{stem}-browser.zip", "Offline deck"), (f"{stem}-source.zip", "Editable source")]
+        deck_downloads = " · ".join(
+            f'<a href="{html.escape(deck_href, quote=True)}{html.escape(filename)}">{label}</a>'
+            for filename, label in downloads
+            if (directory / route / filename).exists()
+        )
+        steps = entry.get("steps", [])
+        step_line = " · ".join(
+            f"{idx}. {html.escape(_step_title_summary(step)[0])}"
+            for idx, step in enumerate(steps, start=1)
+        )
+        poster_href = f"{prefix}posters/{parent_deck}/digital/index.html"
+        poster_src = f"{prefix}posters/{parent_deck}/digital/final.svg"
+        cards.append(
+            f'<article id="mini-{html.escape(mini_slug)}">'
+            f'<a class="preview" href="{html.escape(deck_href, quote=True)}">'
+            f'<img loading="lazy" width="1200" height="1500" src="{html.escape(poster_src, quote=True)}" '
+            f'alt="Mini workshop overview: {html.escape(entry["title"], quote=True)}"></a>'
+            f'<div><p class="number">MINI {index:02d} / {html.escape(duration.upper())}</p>'
+            f'<h3>{html.escape(entry["title"])}</h3>'
+            f'<p>{html.escape(entry.get("promise") or entry.get("situation") or entry["title"])}</p>'
+            + (f'<p class="steps"><strong>Five live steps ({html.escape(compute)}):</strong> {step_line}</p>' if step_line else '')
+            + f'<p>{actions}</p>'
+            + (f'<p>{deck_downloads}</p>' if deck_downloads else '')
+            + f'<p><a href="{html.escape(poster_href, quote=True)}">Parent workshop poster</a> · '
+            f'<a href="{prefix}#{html.escape(parent_deck)}">Full 4-hour workshop</a></p></div></article>'
+        )
+    return "".join(cards)
+
+
+def write_mini_library_page(directory, minis, tokens, reports):
+    destination = directory / "mini"
+    destination.mkdir(parents=True, exist_ok=True)
+    cards_html = _render_mini_articles(directory, minis, reports, from_mini_hub=True)
+    count_word = f"{len(minis)} mini workshop" + ("s" if len(minis) != 1 else "")
+    (destination / "index.html").write_text(
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>90-minute mini workshops · Forge Workshop Kit</title><style>'
+        '@font-face{font-family:"IBM Plex Sans";src:url("../fonts/ibm-plex-sans-latin-400-normal.woff2");font-weight:400}'
+        '@font-face{font-family:"IBM Plex Sans";src:url("../fonts/ibm-plex-sans-latin-600-normal.woff2");font-weight:600}'
+        '@font-face{font-family:"IBM Plex Mono";src:url("../fonts/ibm-plex-mono-latin-400-normal.woff2");font-weight:400}'
+        f':root{{--paper:{tokens["paper"]};--ink:{tokens["ink"]};--line:{tokens["line"]};--accent:{tokens["accent"]}}}'
+        'body{font:19px/1.5 "IBM Plex Sans",system-ui;max-width:1120px;margin:3rem auto;padding:0 1.5rem;'
+        'color:var(--ink);background:var(--paper)}'
+        'h1{font-size:clamp(34px,5.2vw,60px);font-weight:500;line-height:1.08;letter-spacing:-.035em}'
+        'h2{font-size:28px;line-height:1.15;font-weight:500}h3{font-size:26px;line-height:1.18;font-weight:500;margin:.35rem 0 .6rem}'
+        'a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}'
+        'article{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:40px;padding:36px 0;border-top:1px solid var(--line);scroll-margin-top:24px}'
+        'article img{width:100%;height:auto;display:block}.number{font:14px "IBM Plex Mono",monospace;letter-spacing:.04em}'
+        '.steps{font-size:17px}header{margin-bottom:28px}header>p{max-width:880px}'
+        'footer{border-top:1px solid var(--line);padding-top:24px;margin-top:16px;font-size:17px}'
+        '@media(max-width:650px){article{grid-template-columns:1fr;gap:12px}body{margin:2rem auto}}'
+        '</style><header><p class="number"><a href="../">FORGE / WORKSHOP KIT</a> · MINI WORKSHOPS</p>'
+        '<h1>90-minute mini workshops</h1>'
+        '<p>Condensed live editions pair a 55-minute guided marimo walkthrough with 35 minutes of open Q&amp;A. '
+        'Each mini workshop keeps live model execution around five minutes while recording real Traces, Agent Lens spans, '
+        'Evaluations, native EvalTables comparisons, ARIA checks, and a Forge Report in the participant’s project.</p>'
+        f'<p>Currently available: <strong>{html.escape(count_word)}</strong>. Additional workshops in the kit register here as their '
+        '90-minute editions are added to <code>workshops.json</code>.</p>'
+        '<p><a href="../">All six full workshops</a> · <a href="../packet/docs/setup.html">Notebook setup</a> · '
+        '<a href="../packet/index.html#mini-workshops">Participant packet</a></p></header>'
+        f'<main>{cards_html}</main>'
+        '<footer><p>Want to adapt another workshop into a 90-minute block? Register an entry under '
+        '<code>mini_workshops</code> in <a href="https://github.com/ash0ts/forge-workshop-kit/blob/main/src/forge_workshop_kit/workshops.json"><code>workshops.json</code></a> '
+        'and build its notebook and deck with the shared authoring scripts.</p>'
+        '<p><a href="../">Workshop library</a> · <a href="../walkthrough/">Watch the 10-minute tour</a> · '
+        '<a href="https://github.com/ash0ts/forge-workshop-kit">Source repository</a></p></footer></html>',
+        encoding="utf-8",
+    )
+
+
+def write_library_index(directory, available, available_minis=None):
     catalog_path = ROOT / "reports/published.json"
     reports = json.loads(catalog_path.read_text(encoding="utf-8"))["reports"] if catalog_path.exists() else {}
     shutil.copytree(ROOT / "skills/teenage-engineering-visualizations/assets/fonts", directory / "fonts", dirs_exist_ok=True)
     tokens = json.loads((ROOT / "skills/teenage-engineering-visualizations/assets/tokens.json").read_text(encoding="utf-8"))["colors"]
     write_walkthrough_page(directory, tokens)
+    if available_minis is None:
+        available_minis = [
+            settings["entry"]
+            for settings in MINI_DECKS.values()
+            if (directory / settings["route"] / "index.html").exists()
+        ]
+    if available_minis:
+        write_mini_library_page(directory, available_minis, tokens, reports)
     video_release = "walkthrough/media"
     links = []
     for row in available:
@@ -194,7 +361,7 @@ def write_library_index(directory, available):
             if hosted_url := report.get("hosted_notebook_url"):
                 actions += (f' · <a href="{html.escape(hosted_url, quote=True)}">Forge template</a>'
                             f' (<a href="packet/start/{slug}.html#forge-copy">copy instructions and access status</a>)')
-        stem = DECKS[slug]["filename"]
+        stem = CORE_DECKS[slug]["filename"]
         downloads = [(f'{stem}.pdf', 'Deck PDF'), (f'{stem}-browser.zip', 'Offline deck'), (f'{stem}-source.zip', 'Editable source')]
         deck_downloads = ' · '.join(
             f'<a href="{html.escape(slug)}/{html.escape(filename)}">{label}</a>'
@@ -211,6 +378,26 @@ def write_library_index(directory, available):
                      + (f' · <a href="posters/{slug}/digital/{poster_png.name}" download>Digital PNG</a>' if poster_png else '')
                      + (f' · <a href="posters/{slug}/print/print.pdf">A2 PDF</a>' if (directory / "posters" / slug / "print/print.pdf").exists() else '')
                      + '</p></div></article>')
+    mini_nav = (
+        ' · <a href="#mini-workshops">90-minute mini workshops</a>'
+        ' · <a href="mini/">Mini workshop hub</a>'
+        if available_minis
+        else ""
+    )
+    mini_section = (
+        '<section id="mini-workshops" class="mini-section" aria-labelledby="mini-workshops-title">'
+        '<p class="number">CONDENSED LIVE FORMAT · 55M WALKTHROUGH + 35M Q&amp;A</p>'
+        '<h2 id="mini-workshops-title">90-minute mini workshops</h2>'
+        '<p class="mini-intro">Running a shorter live block, meetup, or customer session? Mini workshops condense a full '
+        'workshop into five guided steps, roughly five minutes of live model and evaluation runtime, and a 15-slide companion '
+        'deck while keeping real Forge Traces, Evaluations, EvalTables, ARIA, and Reports. '
+        '<a href="mini/">Open the mini workshop hub</a>.</p>'
+        + _render_mini_articles(directory, available_minis, reports, from_mini_hub=False)
+        + "</section>"
+        if available_minis
+        else ""
+    )
+    mini_footer = ' · <a href="mini/">90-minute mini workshops</a>' if available_minis else ""
     (directory / "index.html").write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -222,10 +409,13 @@ def write_library_index(directory, available):
         'body{font:19px/1.5 "IBM Plex Sans",system-ui;max-width:1120px;'
         'margin:3rem auto;padding:0 1.5rem;color:var(--ink);background:var(--paper)}'
         'h1{font-size:clamp(36px,6vw,68px);font-weight:500;line-height:1.05;letter-spacing:-.04em}'
-        'h2{font-size:28px;line-height:1.15;font-weight:500}a{color:inherit;text-underline-offset:4px}'
+        'h2{font-size:28px;line-height:1.15;font-weight:500}h3{font-size:26px;line-height:1.18;font-weight:500;margin:.35rem 0 .6rem}'
+        'a{color:inherit;text-underline-offset:4px}'
         'a:focus-visible,video:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}'
         'article{display:grid;grid-template-columns:minmax(240px,1fr) 1fr;gap:40px;padding:36px 0;border-top:1px solid var(--line);scroll-margin-top:24px}'
         'article img{width:100%;height:auto;display:block}.number{font:14px "IBM Plex Mono",monospace;letter-spacing:.04em}'
+        '.steps{font-size:17px}.mini-section{padding-top:36px;border-top:2px solid var(--ink);margin-top:12px;scroll-margin-top:24px}'
+        '.mini-intro{max-width:880px;margin-bottom:20px}'
         'header{margin-bottom:36px}header>p{max-width:880px}.tour{margin:28px 0 20px}'
         'video{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#202220}'
         'figcaption{font-size:16px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}'
@@ -236,7 +426,7 @@ def write_library_index(directory, available):
         '<h1>Forge Workshop Kit</h1><p>Six Python workshops follow an agent or model through a concrete job: '
         'handling a refund, forecasting solar activity, routing a support request, finding a defective board, '
         'building a departure app, or changing a booking. Each pairs editable code with the Forge records used to check its result.</p>'
-        '<p>Read a worked example, try a short demo, or teach a full session.</p>'
+        '<p>Read a worked example, try a short demo, run a 90-minute mini workshop, or teach a full session.</p>'
         '<figure class="tour"><video controls playsinline preload="metadata" '
         f'poster="{video_release}/poster.png" aria-label="Ten-minute captioned tour of all six workshops">'
         f'<source src="{video_release}/forge-workshops-narrated-captioned.mp4" type="video/mp4">'
@@ -248,7 +438,8 @@ def write_library_index(directory, available):
         '<a href="packet/docs/recorded-results.html">Read the recorded results</a></p>'
         '<p><a href="packet/docs/facilitator-start.html">Facilitate a workshop</a> · '
         '<a href="packet/docs/use-the-workshops.html">Choose a workshop for your team</a> · '
-        '<a href="visual-language/">Explore the workshop diagrams</a></p>'
+        '<a href="visual-language/">Explore the workshop diagrams</a>'
+        + mini_nav + '</p>'
         '<details><summary>Notebook options and session readiness</summary>'
         '<p>Get the current notebook from its start page and run it locally with your own Forge project. '
         'Each workshop also links its Forge template. Those templates remain on v0.11.1; '
@@ -259,10 +450,12 @@ def write_library_index(directory, available):
         '<a href="https://github.com/ash0ts/forge-workshop-kit/blob/main/next-up.md">Read the current checks and limitations</a>.</p>'
         '</details></header>'
         f'<main>{"".join(links)}</main>'
+        + mini_section +
         '<footer><a href="https://github.com/ash0ts/forge-workshop-kit/blob/main/docs/setup.md">Setup instructions</a> · '
         '<a href="https://github.com/ash0ts/forge-workshop-kit">Source and contributor guide</a> · '
         '<a href="share/">Share a workshop</a> · '
-        '<a href="visual-language/">Workshop diagrams</a></footer></html>',
+        '<a href="visual-language/">Workshop diagrams</a>'
+        + mini_footer + '</footer></html>',
         encoding="utf-8",
     )
 
@@ -330,8 +523,9 @@ def build(slug, output, *, install=False, pdf=False, validate=False):
         install_toolchain()
     if not cli.exists():
         raise SystemExit("Missing shared Slidev dependencies. Run with --install first.")
-    base = f"/forge-workshop-kit/{slug}/"
-    site = output / "site" / slug
+    route = settings.get("route", slug).strip("/")
+    base = f"/forge-workshop-kit/{route}/"
+    site = output / "site" / route
     local = output / "browser" / slug
     downloads = output / "downloads"
     downloads.mkdir(parents=True, exist_ok=True)
@@ -347,6 +541,16 @@ def build(slug, output, *, install=False, pdf=False, validate=False):
         write_routes(site, layout, base)
     finally:
         run([sys.executable, str(generator)], deck, {**os.environ, "DECK_BASE": ""})
+    if route != slug:
+        alias_dir = output / "site" / slug
+        alias_dir.mkdir(parents=True, exist_ok=True)
+        (alias_dir / "index.html").write_text(
+            '<!doctype html><html lang="en"><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0;url={html.escape(base, quote=True)}">'
+            f'<title>{html.escape(settings["title"])}</title>'
+            f'<a href="{html.escape(base, quote=True)}">Open {html.escape(settings["title"])}</a></html>',
+            encoding="utf-8",
+        )
     run(["node", str(cli), "build", "--out", str(local)], deck)
     write_routes(local, layout, "/")
     prepare_browser_files(site, settings["title"])
@@ -434,10 +638,15 @@ def main():
     ]
     available = [
         {"slug": slug, "title": settings["title"]}
-        for slug, settings in DECKS.items()
+        for slug, settings in CORE_DECKS.items()
         if (output / "site" / slug / "index.html").exists()
     ]
-    write_library_index(output / "site", available)
+    available_minis = [
+        settings["entry"]
+        for settings in MINI_DECKS.values()
+        if (output / "site" / settings["route"] / "index.html").exists()
+    ]
+    write_library_index(output / "site", available, available_minis=available_minis)
     # A one-deck source bundle remains self-contained and does not need the
     # complete workshop catalog. The public all-deck build also emits the packet.
     if not args.only:

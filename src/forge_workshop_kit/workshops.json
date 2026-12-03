@@ -2681,11 +2681,68 @@
         "runbook": "docs/run-pending-mini.md",
         "deck": {
           "directory": "pending_mini",
+          "parent_deck": "pending",
           "route": "mini/pending",
           "title": "Pending, Inc. \u00b7 55-minute mini workshop",
           "file_stem": "forge-workshop-pending-inc-mini-slides",
           "storyboard": "decks/pending_mini/scripts/build-storyboard.py",
-          "slide_count": 15
+          "duration_minutes": 55,
+          "qa_minutes": 35,
+          "slide_count": 15,
+          "selected_keys": [
+            "arrival",
+            "technical-overview",
+            "ticket",
+            "access-ticket",
+            "harness-inputs",
+            "loop-3",
+            "repair-result",
+            "scorer-cases",
+            "aria-investigate-response",
+            "editor",
+            "branch-3",
+            "native-results",
+            "final-result",
+            "end",
+            "workshop-take-home"
+          ],
+          "sections": [
+            {
+              "anchor": "setup",
+              "title": "Step 1 \u00b7 Connect and inspect",
+              "start_minute": 0,
+              "duration_minutes": 8,
+              "slides": [1, 2, 3, 4]
+            },
+            {
+              "anchor": "observe",
+              "title": "Step 2 \u00b7 Observe and trace",
+              "start_minute": 8,
+              "duration_minutes": 10,
+              "slides": [5, 6, 7]
+            },
+            {
+              "anchor": "evals",
+              "title": "Step 3 \u00b7 Evaluate and ARIA",
+              "start_minute": 18,
+              "duration_minutes": 12,
+              "slides": [8, 9]
+            },
+            {
+              "anchor": "improve",
+              "title": "Step 4 \u00b7 Manual vs. agent",
+              "start_minute": 30,
+              "duration_minutes": 13,
+              "slides": [10, 11]
+            },
+            {
+              "anchor": "report",
+              "title": "Step 5 \u00b7 Held-out and Report",
+              "start_minute": 43,
+              "duration_minutes": 12,
+              "slides": [12, 13, 14, 15]
+            }
+          ]
         },
         "exercises": [
           {
