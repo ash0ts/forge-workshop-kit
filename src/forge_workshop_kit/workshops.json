@@ -2501,5 +2501,281 @@
         }
       ]
     }
+  ],
+  "mini_workshops": [
+    {
+      "slug": "pending_inc_mini",
+      "mini_slug": "pending",
+      "parent_workshop": "pending_inc",
+      "id": "pending-mini-teaching",
+      "session_workshop_id": "pending-direct-teaching",
+      "kind": "mini_workshop",
+      "title": "Pending, Inc. \u00b7 55-minute mini workshop",
+      "short_title": "Pending, Inc.",
+      "duration": "90 min (55m live + 35m Q&A)",
+      "compute_summary": "~5 min live model and evaluation runtime",
+      "situation": "Walk an office billing and account-access agent from a one-page handbook through tenant-scoped tools, committed-write timeout recovery, ledger vs. judge checks, manual vs. editor-agent harness edits, and a held-out Forge comparison.",
+      "dataset": "Six fictional SaaS support tickets (two development cases plus four held-out billing and access cases) with resettable account ledgers and a local stdio MCP onboarding server.",
+      "workflow_version": "1",
+      "extras": [
+        "pending"
+      ],
+      "steps": [
+        [
+          "setup",
+          "Connect and inspect"
+        ],
+        [
+          "observe",
+          "Observe and trace"
+        ],
+        [
+          "evals",
+          "Evaluate and ARIA"
+        ],
+        [
+          "improve",
+          "Manual vs. agent"
+        ],
+        [
+          "report",
+          "Held-out and Report"
+        ]
+      ],
+      "checkpoint_prefixes": [
+        [
+          "pending-mini/final",
+          "report"
+        ],
+        [
+          "pending-mini/freeze",
+          "report"
+        ],
+        [
+          "pending-mini/improve",
+          "improve"
+        ],
+        [
+          "pending/report",
+          "report"
+        ],
+        [
+          "pending/round-1",
+          "improve"
+        ],
+        [
+          "pending/manual",
+          "improve"
+        ],
+        [
+          "pending/development-evaluation",
+          "evals"
+        ],
+        [
+          "pending/check-scorer",
+          "evals"
+        ],
+        [
+          "pending/timeout-repair",
+          "observe"
+        ],
+        [
+          "pending/original",
+          "observe"
+        ],
+        [
+          "pending/check-loop",
+          "observe"
+        ],
+        [
+          "pending/check-tool",
+          "observe"
+        ],
+        [
+          "pending/setup-trace",
+          "setup"
+        ],
+        [
+          "setup",
+          "setup"
+        ],
+        [
+          "observe",
+          "observe"
+        ],
+        [
+          "evals",
+          "evals"
+        ],
+        [
+          "improve",
+          "improve"
+        ],
+        [
+          "report",
+          "report"
+        ]
+      ],
+      "comparison_labels": {
+        "starting": "Starting instructions",
+        "manual": "Manual skill",
+        "agent": "Editor-selected version"
+      },
+      "comparisons": {
+        "pending-mini-dev": {
+          "metrics": [
+            {
+              "key": "error",
+              "label": "Unresolved tickets",
+              "unit": "fraction",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "error_mean"
+            }
+          ]
+        },
+        "pending-mini-final-sprint1": {
+          "metrics": [
+            {
+              "key": "error",
+              "label": "Unresolved tickets",
+              "unit": "fraction",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "error_mean"
+            }
+          ]
+        },
+        "pending-mini-final-sprint2": {
+          "metrics": [
+            {
+              "key": "error",
+              "label": "Unresolved tickets",
+              "unit": "fraction",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "error_mean"
+            }
+          ]
+        },
+        "pending-mini-final-full": {
+          "metrics": [
+            {
+              "key": "error",
+              "label": "Unresolved tickets",
+              "unit": "fraction",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "error_mean"
+            }
+          ]
+        }
+      },
+      "authoring": {
+        "cells_module": "pending_mini_cells",
+        "notebook": "notebooks/pending_inc_mini.py",
+        "runbook": "docs/run-pending-mini.md",
+        "deck": {
+          "directory": "pending_mini",
+          "route": "mini/pending",
+          "title": "Pending, Inc. \u00b7 55-minute mini workshop",
+          "file_stem": "forge-workshop-pending-inc-mini-slides",
+          "storyboard": "decks/pending_mini/scripts/build-storyboard.py",
+          "slide_count": 15
+        },
+        "exercises": [
+          {
+            "id": "connect-and-health-trace",
+            "step": "setup",
+            "cell_id": "pending_inc_mini/action/connect_btn",
+            "function": "ensure_project_and_connect",
+            "activity": "inspect",
+            "task": "Compare invoice inv-1 across acme and other-account, then connect your Forge project and verify one setup span in Agent Lens.",
+            "check_control": null,
+            "run_control": "connect_btn",
+            "prerequisites": [],
+            "expected_output": "Verified write access and a stored setup span in Agent Lens with zero model requests.",
+            "forge_investigation": "Open the setup trace in Agent Lens and inspect the inspect_notebook span attributes."
+          },
+          {
+            "id": "observe-and-timeout-trap",
+            "step": "observe",
+            "cell_id": "pending_inc_mini/action/run_observe_btn",
+            "function": "my_invoice_tool",
+            "activity": "implement",
+            "task": "Review or edit my_invoice_tool, my_dispatch, and my_observation, then run the starting employee on both development cases alongside the committed-write timeout retry comparison.",
+            "check_control": null,
+            "run_control": "run_observe_btn",
+            "prerequisites": [
+              "setup"
+            ],
+            "expected_output": "Two completed employee traces plus a deterministic retry comparison contrasting two memberships under a fresh operation_id against one membership under a reused operation_id.",
+            "forge_investigation": "Open Forge Traces and Agent Lens to inspect provision_member arguments, the timeout warning, and onboarding_status.",
+            "function_source": "src/forge_workshop_kit/pending/teaching.py"
+          },
+          {
+            "id": "evaluate-and-aria",
+            "step": "evals",
+            "cell_id": "pending_inc_mini/action/run_evals_btn",
+            "function": "my_state_check",
+            "activity": "implement",
+            "task": "Run the four-ledger state trap check, judge explanation grounding on both development runs, publish to Forge EvalTables, and inspect the ARIA citation check.",
+            "check_control": null,
+            "run_control": "run_evals_btn",
+            "prerequisites": [
+              "observe"
+            ],
+            "expected_output": "Only the single full 4,900-cent refund passes the state check; published evaluation rows link account state and explanation grounding.",
+            "forge_investigation": "Open Forge Evaluations and ARIA's cited Agent Lens conversation to verify whether read_skill succeeded.",
+            "function_source": "src/forge_workshop_kit/pending/teaching.py"
+          },
+          {
+            "id": "manual-vs-editor-agent",
+            "step": "improve",
+            "cell_id": "pending_inc_mini/action/run_improve_btn",
+            "function": null,
+            "activity": "revise",
+            "task": "Test your verification skill on both development cases and ask the editor agent to propose and probe a competing harness change in one step.",
+            "check_control": null,
+            "run_control": "run_improve_btn",
+            "prerequisites": [
+              "evals"
+            ],
+            "expected_output": "A side-by-side read_skill check showing whether the model loaded your skill file plus a saved diff and probe for the editor-selected harness.",
+            "forge_investigation": "Inspect the harness diff and open the probe trace to check whether verify_before_finish blocked premature completion."
+          },
+          {
+            "id": "heldout-freeze-and-report",
+            "step": "report",
+            "cell_id": "pending_inc_mini/action/run_final_btn",
+            "function": null,
+            "activity": "inspect",
+            "task": "Freeze the starting, manual, and editor-selected harnesses, evaluate unseen held-out tickets, and publish a Forge Report.",
+            "check_control": null,
+            "run_control": "run_final_btn",
+            "prerequisites": [
+              "improve"
+            ],
+            "expected_output": "Published held-out comparison in Forge EvalTables and a shareable Forge Report linking every conclusion to its saved runs and traces.",
+            "forge_investigation": "Compare the three versions in native Forge EvalTables and open the generated Forge Report."
+          }
+        ],
+        "free_check_tests": [
+          "tests/test_mini_workshops.py"
+        ]
+      },
+      "recorded_links": {
+        "report_url": "https://forge.coreweave.com/wandb/wandb/forge-workshop-kit/reports/Build-an-agent-you-can-inspect%2C-then-test-changes-to-its-harness--VmlldzoxODMxMzUzMQ==",
+        "participant_report_url": "https://forge.coreweave.com/wandb/fc-demo-2026/mc-pending-mini-dec2026/reports/Pending,-Inc.-%C2%B7-Your-project:-9d4410d8--VmlldzoxODM5NzcyNg==",
+        "evaltables_sprint_url": "https://forge.coreweave.com/wandb/fc-demo-2026/mc-pending-mini-dec2026/panel/workshop-evaluation?nw=d0c74qmq9eq",
+        "evaltables_heldout_url": "https://forge.coreweave.com/wandb/wandb/forge-workshop-kit/panel/workshop-evaluation?nw=qeo6ytk9yxz",
+        "traces_url": "https://forge.coreweave.com/wandb/fc-demo-2026/mc-pending-mini-dec2026/weave/traces",
+        "evaluations_url": "https://forge.coreweave.com/wandb/fc-demo-2026/mc-pending-mini-dec2026/weave/evaluations"
+      }
+    }
   ]
 }

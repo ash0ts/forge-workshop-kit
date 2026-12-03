@@ -28,9 +28,9 @@ The local doctor does not contact a provider. Credentials are needed for live pr
 
 | Change | Edit here | Generated output |
 | --- | --- | --- |
-| Workshop explanations, learner code, and controls | `scripts/pending_cells.py`, `solar_cells.py`, `routing_cells.py`, `inspection_cells.py`, `transit_cells.py`, or `airline_monitoring_cells.py` | `notebooks/*.py` |
+| Workshop explanations, learner code, and controls | `scripts/pending_cells.py`, `solar_cells.py`, `routing_cells.py`, `inspection_cells.py`, `transit_cells.py`, `airline_monitoring_cells.py`, or `*_mini_cells.py` | `notebooks/*.py` |
 | Starter and facilitator notebooks | [scripts/build_notebooks.py](scripts/build_notebooks.py) | `notebooks/starter.py`, `notebooks/facilitator.py` |
-| Titles, exercise references, metrics, compatibility, and ARIA stop definitions | [workshops.json](src/forge_workshop_kit/workshops.json) | Navigation, reference tables, publication labels |
+| Titles, exercise references, metrics, mini editions, compatibility, and ARIA stop definitions | [workshops.json](src/forge_workshop_kit/workshops.json) | Navigation, reference tables, mini workshop catalog, publication labels |
 | Slide order, explanations, and presenter notes | Each deck's `scripts/build-storyboard.py` | `slides.md` and slide maps in the same deck |
 | Technical diagrams and recurring setting illustrations | [visual guide sources and generators](docs/technical-visuals.md) | SVG frames, notebook/deck guides, and posters |
 | Public learning Reports | [reports/](reports/README.md) Markdown and source ledgers | Native Forge Reports; stable links in `reports/published.json` |

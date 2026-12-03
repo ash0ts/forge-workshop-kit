@@ -19,6 +19,14 @@ Watch the [ten-minute captioned tour](https://ash0ts.github.io/forge-workshop-ki
 
 The durations include hands-on exercises and breaks. All workshops assume basic Python. The supplied data is public or fictional; use it when working in a public project.
 
+### Mini workshops for 90-minute sessions
+
+When a group has 90 minutes (`55m` live walkthrough + `35m` Q&A) rather than a half day, use a [mini workshop](https://ash0ts.github.io/forge-workshop-kit/mini/). Each mini edition pairs a 5-step notebook (~5 minutes of total live compute) with a condensed slide deck and live Forge dashboard links:
+
+| Mini workshop | Condensed scope | Duration |
+| --- | --- | --- |
+| [Pending, Inc. (Mini)](run-pending-mini.md) | Five steps from a one-page support handbook through MCP timeout recovery, ledger vs. judge scoring, manual skill vs. editor-agent harness edits, and a held-out Forge Report. | 55 min live + 35 min Q&A |
+
 ## Follow the work through Forge
 
 The exercises give you a reason to use each screen. When an airline tool call succeeds, open **Agent Lens** and check whether the returned booking still contains the passenger's return flight. When a forecast is poor, open its **training run** to inspect the settings and loss history. When you change a circuit-board detector, use **EvalTables** to compare the same photographs across versions, including the new mistakes. Recover the selected model and preprocessing from **Artifacts** and reproduce its predictions in your notebook.
