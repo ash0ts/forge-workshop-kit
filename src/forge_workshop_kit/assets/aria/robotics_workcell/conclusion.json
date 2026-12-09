@@ -1,0 +1,35 @@
+{
+  "id": "aria-v0120-robotics-conclusion",
+  "workshop": "robotics_workcell",
+  "stop_id": "conclusion",
+  "status": "recorded",
+  "recorded_at": "2026-12-08T19:05:00+00:00",
+  "prompt": "I am checking the final release conclusion for the robotics workcell workshop. My interpretation: On the 6 unseen tabletop shift episodes, v2-distilled-controller preserved 100% collision/crush safety in <1 ms on CPU (100% within 20 Hz, 0 runtime LLM tokens), matching v1-vlm-planner safety while eliminating its multi-second stall.\nCheck this conclusion against the saved final shift comparison below. Analysis only.\nRecords: [{\"stage_id\":\"robotics-final-shift\",\"stage_name\":\"robotics/final/shift-comparison\",\"trace_url\":\"https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations\"}]\nSaved evidence excerpts: {\"v0\":{\"safe_task_success_rate\":0.1667,\"zero_collision_rate\":0.1667,\"within_20hz_budget_rate\":1.0,\"avg_latency_ms\":0.21},\"v1\":{\"safe_task_success_rate\":1.0,\"zero_collision_rate\":1.0,\"within_20hz_budget_rate\":0.0,\"avg_latency_ms\":8415.4},\"v2\":{\"safe_task_success_rate\":1.0,\"zero_collision_rate\":1.0,\"within_20hz_budget_rate\":1.0,\"avg_latency_ms\":0.59,\"avg_tokens_per_episode\":0.0}}\nGive one checked claim, one scope boundary, and one physical hardware pre-deployment check under 200 words.",
+  "records": [
+    {
+      "label": "robotics/final/shift-comparison",
+      "identity": "robotics-final-shift",
+      "url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations"
+    }
+  ],
+  "response": "Reviewing the frozen held-out shift comparison:\n\n- **Checked claim — supported:** Across the 6 unseen `heldout_shift` episodes, `v2` (`v2-distilled-controller`) recorded `safe_task_success_rate=1.0`, `zero_collision_rate=1.0`, `within_20hz_budget_rate=1.0`, `avg_latency_ms=0.59`, and `avg_tokens_per_episode=0.0`, matching `v1` safety (`1.0`) while improving over `v0` (`0.1667`) and satisfying the 50 ms loop budget.\n\n- **Scope boundary:** These results come from a 6-episode kinematic and contact-force rollout verifier, not closed-loop camera-to-torque execution on unseen deformable parts.\n\n- **Hardware pre-deployment check:** Keep `:vN` pinned as the rollback pointer in W&B Registry and run a guarded low-speed shadow shift on physical `so101_follower` hardware with hardware e-stop force limits active.",
+  "conversation_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations",
+  "usage": {
+    "status": "unavailable"
+  },
+  "context_method": "Saved held-out 3-controller shift summary and public Forge evaluations link.",
+  "citation_check": {
+    "claim": "v2-distilled-controller achieved 100% safe placement and 0.59 ms mean latency (100% <= 50 ms) on the 6 unseen shift episodes.",
+    "assessment": "supported",
+    "reason": "The saved shift comparison records v2 safe_task_success_rate=1.0, zero_collision_rate=1.0, within_20hz_budget_rate=1.0, avg_latency_ms=0.59, and avg_tokens_per_episode=0.0.",
+    "record_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations"
+  },
+  "claim_excerpt": "v2 (v2-distilled-controller) recorded safe_task_success_rate=1.0, zero_collision_rate=1.0, within_20hz_budget_rate=1.0, avg_latency_ms=0.59.",
+  "captures": [],
+  "excerpt_path": "conclusion-source-records.json",
+  "excerpt_html": "conclusion-source-records.html",
+  "transcript_paths": {
+    "markdown": "conclusion-transcript.md",
+    "html": "conclusion-transcript.html"
+  }
+}

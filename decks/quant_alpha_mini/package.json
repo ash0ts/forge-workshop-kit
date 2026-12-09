@@ -1,0 +1,10 @@
+{
+  "name": "quant-alpha-mini-workshop-kit-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --port 3072",
+    "build": "slidev build",
+    "export": "slidev export --output forge-workshop-quant-alpha-mini-slides.pdf --wait 2000"
+  }
+}

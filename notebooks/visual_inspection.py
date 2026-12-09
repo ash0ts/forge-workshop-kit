@@ -216,24 +216,26 @@ def _(get_step, mo, np, opening_board_choice, opening_board_reveal, teaching):
 
 # workshop-cell: visual_inspection/controls/connect_inspection
 @app.cell(hide_code=True)
-def _(get_step, mo, setup):
+def _(get_step, mo, setup, ui):
     mo.stop(get_step() != "setup")
     _context = setup.project_context()
     inspection_project = mo.ui.text(value=_context["project"], label="Your Forge entity/project", disabled=_context["hosted"] and _context["detected"], full_width=True)
     inspection_allowance = mo.ui.number(value=8, start=.01, stop=1000, label="Optional inference allowance in USD; this core classifier path uses no model API")
+    inspection_enable_ces = ui.ces_addon_checkbox(mo)
     connect_inspection = mo.ui.run_button(label="Connect and restore my inspection work")
-    mo.vstack([inspection_project, inspection_allowance, mo.md("Use your own writable project and the login command from this notebook’s start page. Feature extraction and classifier training use your laptop’s CPU. Hosted compute, if used, has separate charges."), connect_inspection])
-    return (connect_inspection, inspection_allowance, inspection_project,)
+    mo.vstack([inspection_project, inspection_allowance, inspection_enable_ces, mo.md("Use your own writable project and the login command from this notebook’s start page. Feature extraction and classifier training use your laptop’s CPU. Hosted compute, if used, has separate charges."), connect_inspection])
+    return (connect_inspection, inspection_allowance, inspection_enable_ces, inspection_project,)
 
 
 # workshop-cell: visual_inspection/action/connect_inspection
 @app.cell(hide_code=True)
-def _(WorkshopSession, connect_inspection, feedback, inspection_allowance, inspection_project, mo, set_lab, set_step, setup):
+def _(WorkshopSession, connect_inspection, feedback, inspection_allowance, inspection_enable_ces, inspection_project, mo, set_lab, set_step, setup):
     mo.stop(not connect_inspection.value)
     try:
         _session = WorkshopSession.from_environment("visual-inspection", project=inspection_project.value, budget_usd=inspection_allowance.value)
         _access = _session.check_access()
         _restored = _session.restore()
+        setup.sync_ces_preference(_session, inspection_enable_ces.value)
         setup.save_access(_session, _access)
         set_lab({"session": _session})
         set_step(_session.get_view("setup"))

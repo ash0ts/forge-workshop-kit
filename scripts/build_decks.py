@@ -126,7 +126,7 @@ def source_archive(path, deck, slug):
             if row.get("authoring", {}).get("deck", {}).get("directory") == slug
         ]
         bundle.writestr("src/forge_workshop_kit/workshops.json", json.dumps(manifest, indent=2) + "\n")
-        aria_slug = {"pending": "pending_inc", "solar": "solar_autoresearch", "routing": "request_routing", "inspection": "visual_inspection", "transit": "transit_factory", "airline_monitoring": "airline_monitoring"}[guide_slug]
+        aria_slug = {"pending": "pending_inc", "solar": "solar_autoresearch", "routing": "request_routing", "inspection": "visual_inspection", "transit": "transit_factory", "airline_monitoring": "airline_monitoring", "robotics": "robotics_workcell"}[guide_slug]
         aria_path = ROOT / "src/forge_workshop_kit/assets/aria" / aria_slug
         if aria_path.exists():
             for file in sorted(aria_path.rglob("*")):
@@ -322,13 +322,16 @@ def write_mini_library_page(directory, minis, tokens, reports):
         'Evaluations, native EvalTables comparisons, ARIA checks, and a Forge Report in the participant’s project.</p>'
         f'<p>Currently available: <strong>{html.escape(count_word)}</strong>. Additional workshops in the kit register here as their '
         '90-minute editions are added to <code>workshops.json</code>.</p>'
-        '<p><a href="../">All six full workshops</a> · <a href="../packet/docs/setup.html">Notebook setup</a> · '
+        '<p><a href="../">All seven full workshops</a> · <a href="../field-tour/">Watch the 2027 live field walkthrough</a> · '
+        '<a href="../packet/docs/sales-product-marketing-script.html">Sales, Product &amp; Marketing script</a> · '
+        '<a href="../packet/docs/setup.html">Notebook setup</a> · '
         '<a href="../packet/index.html#mini-workshops">Participant packet</a></p></header>'
         f'<main>{cards_html}</main>'
         '<footer><p>Want to adapt another workshop into a 90-minute block? Register an entry under '
         '<code>mini_workshops</code> in <a href="https://github.com/ash0ts/forge-workshop-kit/blob/main/src/forge_workshop_kit/workshops.json"><code>workshops.json</code></a> '
         'and build its notebook and deck with the shared authoring scripts.</p>'
-        '<p><a href="../">Workshop library</a> · <a href="../walkthrough/">Watch the 10-minute tour</a> · '
+        '<p><a href="../">Workshop library</a> · <a href="../field-tour/">2027 field walkthrough</a> · '
+        '<a href="../walkthrough/">Watch the 10-minute tour</a> · '
         '<a href="https://github.com/ash0ts/forge-workshop-kit">Source repository</a></p></footer></html>',
         encoding="utf-8",
     )
@@ -340,6 +343,19 @@ def write_library_index(directory, available, available_minis=None):
     shutil.copytree(ROOT / "skills/teenage-engineering-visualizations/assets/fonts", directory / "fonts", dirs_exist_ok=True)
     tokens = json.loads((ROOT / "skills/teenage-engineering-visualizations/assets/tokens.json").read_text(encoding="utf-8"))["colors"]
     write_walkthrough_page(directory, tokens)
+    write_field_tour_page(directory, tokens)
+    try:
+        import importlib.util as _ilu
+        _exp_spec = _ilu.spec_from_file_location("build_explorers_gallery", ROOT / "scripts/build_explorers_gallery.py")
+        if _exp_spec and _exp_spec.loader:
+            _exp_mod = _ilu.module_from_spec(_exp_spec)
+            _exp_spec.loader.exec_module(_exp_mod)
+            _exp_mod.build_explorers(directory)
+    except ModuleNotFoundError:
+        if shutil.which("uv"):
+            run(["uv", "run", "--all-extras", "python", str(ROOT / "scripts/build_explorers_gallery.py"), str(directory)], ROOT)
+        else:
+            raise
     if available_minis is None:
         available_minis = [
             settings["entry"]
@@ -423,16 +439,22 @@ def write_library_index(directory, available, available_minis=None):
         'footer{border-top:1px solid var(--line);padding-top:24px}'
         '@media(max-width:650px){article{grid-template-columns:1fr;gap:8px}body{margin:2rem auto}}'
         '</style><header><p class="number">FORGE / WORKSHOP KIT</p>'
-        '<h1>Forge Workshop Kit</h1><p>Six Python workshops follow an agent or model through a concrete job: '
+        '<h1>Forge Workshop Kit</h1><p>Seven Python workshops (plus four 90-minute mini labs) follow an agent or model through a concrete job: '
         'handling a refund, forecasting solar activity, routing a support request, finding a defective board, '
-        'building a departure app, or changing a booking. Each pairs editable code with the Forge records used to check its result.</p>'
+        'building a departure app, changing a booking, recovering a 6-DOF robot pick, or stress-testing systematic trading signals. '
+        'Each pairs editable code with the Forge records used to check its result.</p>'
         '<p>Read a worked example, try a short demo, run a 90-minute mini workshop, or teach a full session.</p>'
         '<figure class="tour"><video controls playsinline preload="metadata" '
         f'poster="{video_release}/poster.png" aria-label="Ten-minute captioned tour of all six workshops">'
         f'<source src="{video_release}/forge-workshops-narrated-captioned.mp4" type="video/mp4">'
         '<a href="walkthrough/">Watch or download the workshop tour</a></video>'
-        '<figcaption><span>10 minutes · Narrated · Captioned</span>'
+        '<figcaption><span>10 minutes · Narrated · Captioned · <a href="field-tour/">Watch the 2027 live product &amp; industry walkthrough</a></span>'
         '<a href="walkthrough/">Full tour, downloads, and transcript</a></figcaption></figure>'
+        '<p><a href="field-tour/">2027 live product &amp; industry walkthrough</a> · '
+        '<a href="packet/docs/sales-product-marketing-script.html">Sales, Product &amp; Marketing field script</a> · '
+        '<a href="packet/docs/domain-expert-ui-walkthrough.html">25-minute no-code UI walkthrough</a> · '
+        '<a href="explorers/">Interactive server-side explorers</a> · '
+        '<a href="packet/docs/vibecoding-explorers.html">Vibecoding guide</a></p>'
         '<p><a href="packet/docs/setup.html">Set up your notebook</a> · '
         '<a href="packet/workshop-materials.zip" download>Download all workshop materials</a> · '
         '<a href="packet/docs/recorded-results.html">Read the recorded results</a></p>'
@@ -453,9 +475,114 @@ def write_library_index(directory, available, available_minis=None):
         + mini_section +
         '<footer><a href="https://github.com/ash0ts/forge-workshop-kit/blob/main/docs/setup.md">Setup instructions</a> · '
         '<a href="https://github.com/ash0ts/forge-workshop-kit">Source and contributor guide</a> · '
+        '<a href="field-tour/">2027 field walkthrough</a> · '
+        '<a href="packet/docs/sales-product-marketing-script.html">Sales, Product &amp; Marketing script</a> · '
         '<a href="share/">Share a workshop</a> · '
-        '<a href="visual-language/">Workshop diagrams</a>'
+        '<a href="visual-language/">Workshop diagrams</a> · '
+        '<a href="llms.txt">llms.txt (Agent SEO)</a> · '
+        '<a href="skills/forge-agent-loop/SKILL.md">Agent Loop Skill</a> · '
+        '<a href="skills/forge-agent-loop/mcp.json">MCP Config</a>'
         + mini_footer + '</footer></html>',
+        encoding="utf-8",
+    )
+    if (ROOT / "llms.txt").is_file():
+        shutil.copyfile(ROOT / "llms.txt", directory / "llms.txt")
+    agent_skill_src = ROOT / "skills/forge-agent-loop"
+    if agent_skill_src.is_dir():
+        agent_skill_dst = directory / "skills/forge-agent-loop"
+        agent_skill_dst.mkdir(parents=True, exist_ok=True)
+        for skill_file in sorted(agent_skill_src.glob("*.md")):
+            shutil.copyfile(skill_file, agent_skill_dst / skill_file.name)
+        if (agent_skill_src / "mcp.json").is_file():
+            shutil.copyfile(agent_skill_src / "mcp.json", agent_skill_dst / "mcp.json")
+        plugin_dir = agent_skill_src / ".claude-plugin"
+        if (plugin_dir / "plugin.json").is_file():
+            (agent_skill_dst / ".claude-plugin").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(plugin_dir / "plugin.json", agent_skill_dst / ".claude-plugin/plugin.json")
+
+
+def write_field_tour_page(directory, tokens):
+    """Render the 2027 full product & industry walkthrough page with When/Where/Why/How/Implementation/Wow cards."""
+    spec_path = ROOT / "media/walkthrough/field-tour.json"
+    if not spec_path.is_file():
+        return
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    destination = directory / "field-tour"
+    destination.mkdir(parents=True, exist_ok=True)
+    sections = []
+    for chapter in spec["chapters"]:
+        at = int(chapter["start_seconds"])
+        narration_html = "".join(f'<p class="spoken">"{html.escape(line)}"</p>' for line in chapter.get("narration", []))
+        sections.append(
+            f'<section id="{html.escape(chapter["id"], quote=True)}">'
+            f'<h2><button type="button" data-time="{at}" aria-label="Jump to {html.escape(chapter["title"], quote=True)}">'
+            f'{at // 60}:{at % 60:02d} · {html.escape(chapter["title"])}</button></h2>'
+            '<dl class="matrix">'
+            f'<dt>When to show it</dt><dd>{html.escape(chapter["when"])}</dd>'
+            f'<dt>Where it lives</dt><dd>{html.escape(chapter["where"])}</dd>'
+            f'<dt>Why buyers care</dt><dd>{html.escape(chapter["why"])}</dd>'
+            f'<dt>How to walk the screen</dt><dd>{html.escape(chapter["how"])}</dd>'
+            f'<dt>Implementation</dt><dd>{html.escape(chapter["implementation"])}</dd>'
+            f'<dt>Measured wow outcome</dt><dd><strong>{html.escape(chapter["wow"])}</strong></dd>'
+            '</dl>'
+            f'{narration_html}'
+            '</section>'
+        )
+    v_mp4 = html.escape(spec["video_filename"], quote=True)
+    v_vtt = html.escape(spec["captions_vtt"], quote=True)
+    v_srt = html.escape(spec["captions_srt"], quote=True)
+    v_poster = html.escape(spec["poster_filename"], quote=True)
+    (destination / "index.html").write_text(
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{html.escape(spec["title"])} · Forge Workshop Kit</title><style>'
+        '@font-face{font-family:"IBM Plex Sans";src:url("../fonts/ibm-plex-sans-latin-400-normal.woff2");font-weight:400}'
+        '@font-face{font-family:"IBM Plex Sans";src:url("../fonts/ibm-plex-sans-latin-600-normal.woff2");font-weight:600}'
+        '@font-face{font-family:"IBM Plex Mono";src:url("../fonts/ibm-plex-mono-latin-400-normal.woff2");font-weight:400}'
+        f':root{{--paper:{tokens["paper"]};--ink:{tokens["ink"]};--line:{tokens["line"]};--accent:{tokens["accent"]}}}'
+        'body{font:18px/1.55 "IBM Plex Sans",system-ui;max-width:1120px;margin:3rem auto;padding:0 1.5rem;color:var(--ink);background:var(--paper)}'
+        'h1{font-size:clamp(30px,4.8vw,54px);line-height:1.08;font-weight:500;letter-spacing:-.03em}'
+        'h2{font-size:24px;font-weight:600;margin:0 0 14px}'
+        'a{color:inherit;text-underline-offset:4px}'
+        'a:focus-visible,video:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}'
+        '.number{font:14px "IBM Plex Mono",monospace;letter-spacing:.04em}'
+        'video{width:100%;height:auto;aspect-ratio:16/9;background:#202220;display:block;border:1px solid var(--line)}'
+        '.downloads,section{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}'
+        'button{font:inherit;text-align:left;color:inherit;border:0;background:none;text-decoration:underline;cursor:pointer;padding:0}'
+        '.matrix{display:grid;grid-template-columns:minmax(170px,210px) 1fr;gap:8px 20px;margin:12px 0 14px;font-size:16.5px}'
+        '.matrix dt{font:600 13px/1.6 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.03em;opacity:.82}'
+        '.matrix dd{margin:0}'
+        '.spoken{font-size:16.5px;padding-left:14px;border-left:3px solid var(--accent);max-width:900px;margin:10px 0}'
+        '@media(max-width:680px){.matrix{grid-template-columns:1fr;gap:2px}.matrix dd{margin-bottom:8px}body{margin:2rem auto}}'
+        '</style>'
+        '<p class="number"><a href="../">FORGE / WORKSHOP KIT</a> · 2027 FIELD WALKTHROUGH</p>'
+        f'<h1>{html.escape(spec["title"])}</h1>'
+        f'<p>{html.escape(spec["subtitle"])}</p>'
+        f'<video controls playsinline preload="metadata" poster="../walkthrough/media/{v_poster}" '
+        f'aria-label="{html.escape(spec["title"], quote=True)}">'
+        f'<source src="../walkthrough/media/{v_mp4}" type="video/mp4">'
+        f'<track default kind="captions" srclang="en" label="English" src="../walkthrough/media/{v_vtt}">'
+        f'Your browser cannot play this video. <a href="../walkthrough/media/{v_mp4}">Download the MP4</a>.'
+        '</video>'
+        '<p class="downloads">'
+        f'<a href="../walkthrough/media/{v_mp4}" download>Download 1080p walkthrough (MP4)</a> · '
+        f'<a href="../walkthrough/media/{v_srt}" download>Timed captions (SRT)</a> · '
+        f'<a href="../walkthrough/media/{v_vtt}" download>Web captions (VTT)</a> · '
+        f'<a href="{html.escape(spec["script_doc"], quote=True)}">Full Sales, Product &amp; Marketing script</a> · '
+        '<a href="../explorers/">Interactive server-side explorers</a> · '
+        '<a href="../packet/docs/domain-expert-ui-walkthrough.html">25-minute no-code UI walkthrough</a> · '
+        '<a href="../mini/">90-minute mini workshop hub</a> · '
+        '<a href="../walkthrough/">Original 10-minute diagram tour</a></p>'
+        '<h2 id="chapters">Chapters: When, Where, Why, How, Implementation, and Measured Wow Outcome</h2>'
+        '<p>Click any timestamp heading to jump the video directly to that screen.</p>'
+        + "".join(sections)
+        + '<p class="downloads"><a href="../">Back to Workshop Library</a> · '
+        f'<a href="{html.escape(spec["script_doc"], quote=True)}">Open printable Field Script</a></p>'
+        '<script>'
+        'document.querySelectorAll("button[data-time]").forEach(button=>button.addEventListener("click",()=>{'
+        'const video=document.querySelector("video");video.currentTime=Number(button.dataset.time);'
+        'video.play().catch(()=>{});video.scrollIntoView({block:"center",behavior:"auto"});}));'
+        '</script></html>',
         encoding="utf-8",
     )
 
@@ -488,7 +615,9 @@ def write_walkthrough_page(directory, tokens):
         '@media(max-width:650px){body{margin:2rem auto}}</style>'
         '<p class="number"><a href="../">FORGE / WORKSHOP KIT</a></p><h1>Watch the workshop tour</h1>'
         '<p>Follow six practical problems through the participant code, the result, and the Forge record used to check it. '
-        'The ten-minute tour shows saved executions and controlled teaching examples.</p>'
+        'The ten-minute tour shows saved executions and controlled teaching examples. '
+        'Looking for the live CoreWeave Forge product screens and 2027 industry tracks? '
+        '<a href="../field-tour/">Watch the 2027 full product &amp; industry walkthrough</a>.</p>'
         '<video controls playsinline preload="metadata" poster="media/poster.png" aria-label="Narrated and captioned workshop tour">'
         '<source src="media/forge-workshops-narrated-captioned.mp4" type="video/mp4">'
         'Your browser cannot play this video. <a href="media/forge-workshops-narrated-captioned.mp4">Download the MP4</a>.'

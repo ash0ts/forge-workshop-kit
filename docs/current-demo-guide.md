@@ -98,7 +98,7 @@ This is a technical-preview walkthrough. Native service recovery, external-accou
 
 - **The hosted notebook redirects or will not open:** use the current download and [local launch instructions](setup.md). Hosted templates remain on v0.11.1 while notebook-management access blocks updates. A downloadable HTML preview lets you read the exercise but does not execute it. See [release checks](release-checks.md).
 - **Agent Lens asks for sign-in:** use the saved notebook view or clearly labeled capture while the participant signs in. A Report link does not grant access to someone else's project.
-- **A comparison is unavailable:** use the saved notebook result and choose **Retry publication**. Native EvalTables uses the Weave backend; the CES service remains unavailable. Publication retries do not repeat training or model calls. See [evaluation setup](evaluations.md).
+- **A comparison is unavailable:** use the saved notebook result and choose **Retry publication**. Native `EvalTables` uses the Weave backend by default; CoreWeave Evaluation Studio (`WORKSHOP_ENABLE_CES=1`) is an optional add-on for authenticated projects with `evaluation_studio` enabled (pre-seeded in `fc-demo-2026/pending-saas-studio-v2` and `fc-demo-2026/bio-moleculenet-studio-v2`). Publication retries do not repeat training or model calls. See [evaluation setup](evaluations.md) and the [no-code UI walkthrough](domain-expert-ui-walkthrough.md).
 - **A judgment is missing:** show the execution and the failure separately. A missing explanation judgment is not an incorrect account state and is not a zero score.
 - **A participant is still running:** demonstrate the recorded result, then return to their own project. Their unexecuted edits did not produce the rehearsal's outcome.
 

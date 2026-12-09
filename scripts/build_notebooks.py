@@ -47,7 +47,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import marimo as mo
 from forge_workshop_kit.monitoring import monitor, load_roster, save_roster
-from forge_workshop_kit.manifest import list_workshops
+from forge_workshop_kit.manifest import list_mini_workshops, list_workshops
 monitor_roster_path = Path(os.getenv("WORKSHOP_MONITOR_ROSTER", ".workshop/facilitator/roster.json"))
 get_roster, set_roster = mo.state(load_roster(monitor_roster_path))
 """,
@@ -57,7 +57,7 @@ add(
     """
 monitor_intro = mo.md("# Workshop progress\\nAdd participants’ public project links and save the roster. This notebook reads their progress; it cannot run their code. A missing update means unknown. Ask the participant before assuming a run failed.")
 _saved = get_roster()
-_options = {row["title"]: row["id"] for row in list_workshops()}
+_options = {row["title"]: row["id"] for row in [*list_workshops(), *list_mini_workshops()]}
 _default = next((label for label, value in _options.items() if value == _saved.get("workshop")), next(iter(_options)))
 roster_form = mo.Html("<section><h3>Participants</h3>{projects}{workshop}<details><summary>Filter updates or select one notebook copy</summary>{since}{until}{workspace}{session}</details></section>").batch(
     projects= mo.ui.text_area(value="\\n".join(_saved.get("projects", [])), label="Project links or entity/project, one per line", full_width=True),
@@ -132,8 +132,9 @@ add(
 mo.md("# My workshop\\nOpen this notebook locally and connect it to your own Forge project, then replace the square calculation below with your own exercise. The tracing scopes show how to send its arguments and result to Agent Lens.")
 _context=setup.project_context()
 project=mo.ui.text(value=_context["project"],label="entity/project",disabled=_context["hosted"] and _context["detected"])
+starter_enable_ces=ui.ces_addon_checkbox(mo)
 connect=mo.ui.run_button(label="Check project access")
-mo.vstack([mo.Html(ui.result("Copied notebook project", {"Project": _context["project"]})) if _context["hosted"] and _context["detected"] else project,connect])
+mo.vstack([mo.Html(ui.result("Copied notebook project", {"Project": _context["project"]})) if _context["hosted"] and _context["detected"] else project,starter_enable_ces,connect])
 """,
     True,
 )
@@ -142,6 +143,7 @@ mo.stop(not connect.value)
 session=WorkshopSession.from_environment("starter",project=project.value)
 _access=session.check_access()
 session.restore()
+setup.sync_ces_preference(session,starter_enable_ces.value)
 setup.save_access(session,_access)
 mo.ui.table(setup.capabilities(session), selection=None, pagination=False)
 """)

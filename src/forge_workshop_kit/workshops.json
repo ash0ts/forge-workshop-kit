@@ -34,6 +34,11 @@
       "kind": "workshop",
       "title": "Pending, Inc. \u00b7 Your project",
       "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "pending-ops-employee",
+        "agent_version": "v1-baseline",
+        "agent_description": "Pending, Inc. billing, refund, and seat-provisioning operations agent."
+      },
       "extras": [
         "pending"
       ],
@@ -428,6 +433,11 @@
       "kind": "workshop",
       "title": "Solar forecasting with agent-assisted experiments",
       "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "solar-research-scientist",
+        "agent_version": "v1-baseline",
+        "agent_description": "GOES-15 X-ray and SDO/AIA solar flare forecasting autoresearch agent."
+      },
       "extras": [
         "solar"
       ],
@@ -858,6 +868,11 @@
       "kind": "workshop",
       "title": "Route customer requests and learn from mistakes",
       "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "banking-intent-router",
+        "agent_version": "v1-baseline",
+        "agent_description": "Banking77 support request classification, active review, and distilled routing pipeline."
+      },
       "extras": [
         "routing"
       ],
@@ -1263,6 +1278,11 @@
       "kind": "workshop",
       "title": "Find defective parts before they ship",
       "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "pcb-defect-inspector",
+        "agent_version": "v1-baseline",
+        "agent_description": "Industrial VisA PCB1 patch-feature anomaly detector and active labeling inspector."
+      },
       "extras": [
         "inspection"
       ],
@@ -1517,6 +1537,11 @@
       "kind": "workshop",
       "title": "Build a transit app with a team of coding agents",
       "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "transit-factory-builder",
+        "agent_version": "v1-baseline",
+        "agent_description": "Multi-agent MBTA GTFS software factory worker and integration verifier."
+      },
       "extras": [],
       "steps": [
         [
@@ -1917,6 +1942,11 @@
       "kind": "workshop",
       "title": "Monitor an airline service agent and build better evaluations",
       "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "airline-booking-agent",
+        "agent_version": "v1-baseline",
+        "agent_description": "Multi-turn flight reservation modification and policy compliance agent."
+      },
       "extras": [],
       "steps": [
         [
@@ -2500,6 +2530,233 @@
           "prompt_version": 1
         }
       ]
+    },
+    {
+      "slug": "robotics_workcell",
+      "id": "robotics-workcell",
+      "kind": "workshop",
+      "title": "Recover stalled robot picks and distill a 20 Hz edge policy",
+      "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "workcell-recovery-planner",
+        "agent_version": "v1-vlm-planner",
+        "agent_description": "6-DOF tabletop kitting grasp-and-lift recovery planner and distilled 20 Hz edge controller."
+      },
+      "extras": [
+        "routing"
+      ],
+      "steps": [
+        ["setup", "Inspect scene & connect"],
+        ["baseline", "Measure v0 open-loop"],
+        ["safety", "Implement safety gate"],
+        ["planner", "Wire VLM teacher loop"],
+        ["explore", "Explore rollups & ARIA"],
+        ["curate", "Curate teleop demos"],
+        ["distill", "Distill 20 Hz policy"],
+        ["release", "Shift gate, ARIA & Registry"]
+      ],
+      "checkpoint_prefixes": [
+        ["robotics/v0-open-loop/", "baseline"],
+        ["robotics/v1-vlm-planner/", "planner"],
+        ["robotics/v2-distilled-controller/", "distill"],
+        ["robotics/final/", "release"],
+        ["setup", "setup"],
+        ["baseline", "baseline"],
+        ["safety", "safety"],
+        ["planner", "planner"],
+        ["explore", "explore"],
+        ["curate", "curate"],
+        ["distill", "distill"],
+        ["release", "release"]
+      ],
+      "comparison_labels": {
+        "robotics-workcell-heldout": {
+          "title": "Robotics Workcell · 3-Stage Held-Out Shift Gate",
+          "description": "Unseen shift comparison across v0-open-loop, v1-vlm-planner, and v2-distilled-controller.",
+          "metrics": ["safe_pass", "zero_safety_violation", "within_20hz_budget", "placement_error_mm"]
+        }
+      },
+      "comparisons": {
+        "robotics-workcell-heldout": {
+          "title": "Unseen shift recovery",
+          "metrics": [
+            {
+              "key": "safe_pass",
+              "label": "Safe slot placement",
+              "unit": "fraction",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "safe_pass_mean"
+            },
+            {
+              "key": "within_20hz_budget",
+              "label": "20 Hz loop compliance (<=50 ms)",
+              "unit": "fraction",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "within_20hz_mean"
+            },
+            {
+              "key": "decision_latency_ms",
+              "label": "Decision latency",
+              "unit": "ms",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "latency_ms_mean"
+            }
+          ]
+        }
+      },
+      "authoring": {
+        "cells_module": "robotics_cells",
+        "notebook": "notebooks/robotics_workcell.py",
+        "deck": {
+          "directory": "robotics",
+          "title": "Recover stalled robot picks and distill a 20 Hz edge policy",
+          "file_stem": "forge-workshop-robotics-workcell",
+          "storyboard": "decks/robotics/scripts/build-storyboard.py"
+        },
+        "runbook": "docs/run-robotics.md",
+        "exercises": [
+          {
+            "id": "workcell-scene-and-isolation",
+            "step": "setup",
+            "cell_id": "robotics_workcell/action/fw_connect_btn",
+            "function": "connect_full_robotics_session",
+            "activity": "inspect",
+            "task": "Inspect wrist-camera views and v0 collision modes across calibration episodes, verify camera/CAD telemetry redaction, and run the isolated 20 Hz kinematic rollout check.",
+            "check_control": null,
+            "run_control": "fw_connect_btn",
+            "prerequisites": [],
+            "expected_output": "Sanitized frame payload, isolated subprocess verification, and a clean setup trace in Agent Lens.",
+            "forge_investigation": "Open the setup trace in Agent Lens and confirm zero leaked camera base64 frames or signed bag URLs."
+          },
+          {
+            "id": "open-loop-baseline",
+            "step": "baseline",
+            "cell_id": "robotics_workcell/action/run_v0_btn",
+            "function": "run_open_loop_baseline_episode",
+            "activity": "inspect",
+            "task": "Run the naive 0.2 ms v0-open-loop pick controller across all 6 calibration episodes and catalog its collision, slip, and crush failure modes.",
+            "check_control": null,
+            "run_control": "run_v0_btn",
+            "prerequisites": ["workcell-scene-and-isolation"],
+            "expected_output": "17% safe placement (1/6) at <0.5 ms latency with five explicit physical failure reasons.",
+            "forge_investigation": "Compare v0-open-loop tool spans against nominal vs fragile/corner episodes.",
+            "function_source": "src/forge_workshop_kit/robotics_rollout/planner.py"
+          },
+          {
+            "id": "safety-envelope",
+            "step": "safety",
+            "cell_id": "robotics_workcell/action/fw_check_safety_btn",
+            "function": "my_safety_envelope_check",
+            "activity": "implement",
+            "task": "Implement and verify trajectory-wide collision, slip, and material-force bounds in my_safety_envelope_check.",
+            "check_control": "fw_check_safety_btn",
+            "run_control": "fw_check_safety_btn",
+            "prerequisites": ["open-loop-baseline"],
+            "expected_output": "All positive and negative safety fixtures pass locally with 0 tokens.",
+            "forge_investigation": "Verify safe_pass requires within_slot, no_collision, and force_safe simultaneously.",
+            "function_source": "src/forge_workshop_kit/robotics_rollout/planner.py"
+          },
+          {
+            "id": "planner-dispatch",
+            "step": "planner",
+            "cell_id": "robotics_workcell/action/fw_run_v1_btn",
+            "function": "my_planner_dispatch",
+            "activity": "implement",
+            "task": "Route inspect_wrist_scene, simulate_trajectory_chunk, and commit_recovery_chunk in my_planner_dispatch, then run v1-vlm-planner on all 6 calibration picks.",
+            "check_control": "fw_check_dispatch_btn",
+            "run_control": "fw_run_v1_btn",
+            "prerequisites": ["safety-envelope"],
+            "expected_output": "100% calibration safe placement (6/6) with clean Agent Lens child spans.",
+            "forge_investigation": "Open a v1-vlm-planner conversation in Agent Lens and inspect its ~4-8 s latency vs the 50 ms robot tick.",
+            "function_source": "src/forge_workshop_kit/robotics_rollout/teaching.py"
+          },
+          {
+            "id": "curate-teleop",
+            "step": "curate",
+            "cell_id": "robotics_workcell/action/fw_curate_btn",
+            "function": "my_curate_teleop_demos",
+            "activity": "implement",
+            "task": "Filter rushed operator collisions/crushes and block heldout_shift split leakage across the 15-demo so101_leader pool.",
+            "check_control": "fw_curate_btn",
+            "run_control": "fw_curate_btn",
+            "prerequisites": ["planner-dispatch"],
+            "expected_output": "12 clean verified demos kept, 3 unsafe operator mistakes rejected, and held-out leakage blocked.",
+            "forge_investigation": "Inspect which three operator trajectories failed simulate_recovery_rollout.",
+            "function_source": "src/forge_workshop_kit/robotics_rollout/teaching.py"
+          },
+          {
+            "id": "distill-policy",
+            "step": "distill",
+            "cell_id": "robotics_workcell/action/fw_distill_btn",
+            "function": "fit_distilled_controller",
+            "activity": "implement",
+            "task": "Fit v2-distilled-controller (<1 ms CPU @ 20 Hz, 0 runtime tokens) over the 12 curated teleop + teacher demos and export workcell_recovery_sft.jsonl.",
+            "check_control": null,
+            "run_control": "fw_distill_btn",
+            "prerequisites": ["curate-teleop"],
+            "expected_output": "EDGE READY (20 HZ) controller with 100% safe clearance and <1 ms decision latency.",
+            "forge_investigation": "Compare v0, v1, and v2 side by side in the 3-Stage Workcell Explorer.",
+            "function_source": "src/forge_workshop_kit/robotics_rollout/distill.py"
+          },
+          {
+            "id": "shift-release",
+            "step": "release",
+            "cell_id": "robotics_workcell/action/fw_release_btn",
+            "function": "publish_and_promote_controller",
+            "activity": "inspect",
+            "task": "Evaluate frozen v0, v1, and v2 once on the 6 unseen heldout_shift picks, promote :vN to W&B Registry, and publish your Forge Report.",
+            "check_control": null,
+            "run_control": "fw_release_btn",
+            "prerequisites": ["distill-policy"],
+            "expected_output": "3-column Held-Out EvalTables comparison, pinned :vN rollback pointer, and shareable Forge Report.",
+            "forge_investigation": "Open Held-Out EvalTables and confirm v2 matches v1 safety in <1 ms.",
+            "function_source": "src/forge_workshop_kit/robotics_rollout/distill.py"
+          }
+        ],
+        "free_check_tests": [
+          "tests/test_robotics_rollout_mini.py"
+        ]
+      },
+      "aria_investigations": [
+        {
+          "id": "investigate",
+          "title": "Investigate calibration safety vs latency",
+          "step": "explore",
+          "minutes": 8,
+          "question": "Check whether the saved calibration records support why v0-open-loop crashes hardware and why v1-vlm-planner stalls the 20 Hz station loop.",
+          "allowed_stage_patterns": [
+            "robotics/(v0-open-loop|v1-vlm-planner)/cell-cal-[0-9]+"
+          ],
+          "allowed_partitions": [
+            "calibration",
+            "development",
+            "validation"
+          ],
+          "recorded_example": "aria/robotics_workcell/investigate.json",
+          "deck_anchor": "aria-investigate",
+          "prompt_version": 1
+        },
+        {
+          "id": "conclusion",
+          "title": "Check our shift release conclusion",
+          "step": "release",
+          "minutes": 7,
+          "question": "Verify that v2-distilled-controller preserved 100% collision/crush safety inside the 50 ms (20 Hz) control tick on unseen heldout_shift picks, and state what physical hardware shadow testing still needs.",
+          "allowed_stage_patterns": [
+            "robotics/final/shift-comparison"
+          ],
+          "allowed_partitions": [],
+          "recorded_example": "aria/robotics_workcell/conclusion.json",
+          "deck_anchor": "aria-conclusion",
+          "prompt_version": 1
+        }
+      ]
     }
   ],
   "mini_workshops": [
@@ -2517,6 +2774,11 @@
       "situation": "Walk an office billing and account-access agent from a one-page handbook through tenant-scoped tools, committed-write timeout recovery, ledger vs. judge checks, manual vs. editor-agent harness edits, and a held-out Forge comparison.",
       "dataset": "Six fictional SaaS support tickets (two development cases plus four held-out billing and access cases) with resettable account ledgers and a local stdio MCP onboarding server.",
       "workflow_version": "1",
+      "agent_lens_profile": {
+        "agent_name": "pending-ops-employee",
+        "agent_version": "v1-baseline",
+        "agent_description": "Pending, Inc. 55-minute billing and seat-provisioning operations agent."
+      },
       "extras": [
         "pending"
       ],
@@ -2832,6 +3094,736 @@
         "evaltables_heldout_url": "https://forge.coreweave.com/wandb/wandb/forge-workshop-kit/panel/workshop-evaluation?nw=qeo6ytk9yxz",
         "traces_url": "https://forge.coreweave.com/wandb/fc-demo-2026/mc-pending-mini-dec2026/weave/traces",
         "evaluations_url": "https://forge.coreweave.com/wandb/fc-demo-2026/mc-pending-mini-dec2026/weave/evaluations"
+      }
+    },
+    {
+      "slug": "bio_triage_mini",
+      "mini_slug": "bio-triage",
+      "parent_workshop": "request_routing",
+      "id": "bio-triage-mini",
+      "session_workshop_id": "bio-triage-mini",
+      "kind": "mini_workshop",
+      "title": "Bio-ML lead-series triage \u00b7 55-minute mini workshop",
+      "short_title": "Bio-ML lead-series triage",
+      "duration": "90 min (55m live + 35m Q&A)",
+      "compute_summary": "~5 min live runtime \u00b7 ~$0.06 inference budget",
+      "promise": "Wire a sandboxed medicinal-chemistry triage agent with proprietary-scaffold redaction, build a Compute Compass explorer on server-side aggregations, distill teacher rationales into a zero-token student, and promote to W&B Registry in 55 minutes.",
+      "situation": "Your medicinal-chemistry team screens CNS small-molecule candidates across BBB permeability, hERG safety, PAINS, and ClinTox mutagenicity. Proprietary SMILES cannot leak into telemetry, raw LC-MS dumps cannot blow team trace-ingestion budgets, and frontier chain-of-thought latency is too expensive for library-scale triage.",
+      "dataset": "Curated 24-compound MoleculeNet BBBP + ClinTox chemotype benchmark (6 development, 12 distillation pool, 6 sealed held-out).",
+      "agent_lens_profile": {
+        "agent_name": "lead-triage-chemist",
+        "agent_version": "v1-frontier-cot",
+        "agent_description": "Medicinal-chemistry lead-series ADMET and ClinTox triage agent."
+      },
+      "workflow_version": "1",
+      "extras": [
+        "routing"
+      ],
+      "steps": [
+        [
+          "setup",
+          "Connect and isolate"
+        ],
+        [
+          "observe",
+          "Safety rule and trace"
+        ],
+        [
+          "compass",
+          "Compute Compass"
+        ],
+        [
+          "distill",
+          "Distill student"
+        ],
+        [
+          "report",
+          "Held-out and Registry"
+        ]
+      ],
+      "checkpoint_prefixes": [
+        "setup",
+        "observe",
+        "compass",
+        "distill",
+        "report"
+      ],
+      "comparison_labels": {
+        "bio-triage-development": {
+          "title": "Bio-ML Lead Triage \u00b7 Development",
+          "description": "Development comparison between frontier CoT and distilled student triage.",
+          "metrics": [
+            "task_success",
+            "toxicity_safe",
+            "decision_exact",
+            "redaction_clean"
+          ]
+        },
+        "bio-triage-heldout": {
+          "title": "Bio-ML Lead Triage \u00b7 Sealed Held-Out",
+          "description": "Sealed held-out lead-series comparison across accuracy, ClinTox safety, and token efficiency.",
+          "metrics": [
+            "task_success",
+            "toxicity_safe",
+            "decision_exact",
+            "redaction_clean"
+          ]
+        }
+      },
+      "comparisons": {
+        "bio-triage-heldout": {
+          "title": "Held-out lead triage",
+          "metrics": [
+            {
+              "key": "task_success",
+              "label": "Triage accuracy",
+              "unit": "fraction",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "task_success_mean"
+            },
+            {
+              "key": "toxicity_safe",
+              "label": "ClinTox & PAINS safety",
+              "unit": "fraction",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "toxicity_safe_mean"
+            },
+            {
+              "key": "total_tokens",
+              "label": "LLM tokens per compound",
+              "unit": "tokens",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "total_tokens_mean"
+            }
+          ]
+        }
+      },
+      "authoring": {
+        "cells_module": "bio_triage_mini_cells",
+        "notebook": "notebooks/bio_triage_mini.py",
+        "runbook": "docs/run-bio-triage-mini.md",
+        "deck": {
+          "directory": "bio_triage_mini",
+          "parent_deck": "routing",
+          "route": "mini/bio-triage",
+          "title": "Bio-ML lead-series triage \u00b7 55-minute mini workshop",
+          "file_stem": "forge-workshop-bio-triage-mini-slides",
+          "slide_count": 15,
+          "duration_minutes": 55,
+          "qa_minutes": 35,
+          "sections": [
+            {
+              "anchor": "setup",
+              "title": "Step 1 \u00b7 Sandbox & Redaction",
+              "start_minute": 0,
+              "duration_minutes": 8,
+              "slides": [1, 2, 3]
+            },
+            {
+              "anchor": "observe",
+              "title": "Step 2 \u00b7 Safety Rule & Trace Check",
+              "start_minute": 8,
+              "duration_minutes": 10,
+              "slides": [4, 5, 6]
+            },
+            {
+              "anchor": "compass",
+              "title": "Step 3 \u00b7 Server-Side Compute Compass",
+              "start_minute": 18,
+              "duration_minutes": 12,
+              "slides": [7, 8, 9]
+            },
+            {
+              "anchor": "distill",
+              "title": "Step 4 \u00b7 Teacher-to-Student Distillation",
+              "start_minute": 30,
+              "duration_minutes": 13,
+              "slides": [10, 11, 12]
+            },
+            {
+              "anchor": "report",
+              "title": "Step 5 \u00b7 Held-Out & Registry",
+              "start_minute": 43,
+              "duration_minutes": 12,
+              "slides": [13, 14, 15]
+            }
+          ]
+        },
+        "exercises": [
+          {
+            "id": "sandbox-and-quota-guard",
+            "step": "setup",
+            "cell_id": "bio_triage_mini/action/connect_bio_btn",
+            "function": "ensure_bio_project_and_connect",
+            "activity": "inspect",
+            "task": "Verify proprietary SMILES + base64 spectrogram redaction, run an isolated sandbox descriptor check, and connect your Dedicated-ready Forge project with a strict trace-ingestion byte budget.",
+            "check_control": null,
+            "run_control": "connect_bio_btn",
+            "prerequisites": [],
+            "expected_output": "Redacted preview, isolated descriptor check with zero host credentials, and a clean setup health span.",
+            "forge_investigation": "Open the setup trace in Agent Lens and confirm actor_persona and zero leaked SMILES."
+          },
+          {
+            "id": "frontier-agent-and-doctor",
+            "step": "observe",
+            "cell_id": "bio_triage_mini/action/run_frontier_btn",
+            "function": "run_frontier_development",
+            "activity": "implement",
+            "task": "Verify your ClinTox safety override locally, run lead-triage-chemist (v1-frontier-cot) on the 6 development compounds, and verify its Agent Lens trace contract.",
+            "check_control": "check_bio_rule_btn",
+            "run_control": "run_frontier_btn",
+            "prerequisites": [
+              "setup"
+            ],
+            "expected_output": "Six traced medicinal-chemistry conversations with clean child-span agent attribution and zero redaction violations.",
+            "forge_investigation": "Open Agent Lens -> Agents -> lead-triage-chemist and verify non-zero token rollups on v1-frontier-cot."
+          },
+          {
+            "id": "server-side-compute-compass",
+            "step": "compass",
+            "cell_id": "bio_triage_mini/action/run_compass_btn",
+            "function": "build_server_compass",
+            "activity": "inspect",
+            "task": "Query server-side /agents/spans/stats and Insights category breakdowns (~1.5 KB vs >245 KB raw dump) and render the interactive Compute Compass HTML dashboard.",
+            "check_control": null,
+            "run_control": "run_compass_btn",
+            "prerequisites": [
+              "observe"
+            ],
+            "expected_output": "Rendered Lead-Series Compute Compass Pareto view + exported standalone compute-compass.html.",
+            "forge_investigation": "Compare server-side Insights failure clusters against individual conversation traces."
+          },
+          {
+            "id": "distill-teacher-to-student",
+            "step": "distill",
+            "cell_id": "bio_triage_mini/action/run_distill_btn",
+            "function": "distill_and_evaluate_student",
+            "activity": "implement",
+            "task": "Distill teacher rationales + ClinTox safety weights on the 12-compound distillation pool into v2-distilled-student, export SFT JSONL, and compare on development compounds.",
+            "check_control": null,
+            "run_control": "run_distill_btn",
+            "prerequisites": [
+              "compass"
+            ],
+            "expected_output": "Fitted v2-distilled-student + bio_triage_distillation_sft.jsonl matching or beating ClinTox safety at zero LLM tokens per compound.",
+            "forge_investigation": "Compare v1-frontier-cot vs. v2-distilled-student in Forge EvalTables and the updated Compute Compass."
+          },
+          {
+            "id": "heldout-registry-and-report",
+            "step": "report",
+            "cell_id": "bio_triage_mini/action/run_bio_final_btn",
+            "function": "evaluate_heldout_and_promote",
+            "activity": "inspect",
+            "task": "Freeze both versions, evaluate the 6 sealed held-out compounds once, promote the winning :vN student artifact to W&B Registry, and publish a Forge Report.",
+            "check_control": null,
+            "run_control": "run_bio_final_btn",
+            "prerequisites": [
+              "distill"
+            ],
+            "expected_output": "Published bio-triage-heldout EvalTables comparison, pinned :vN Registry/artifact receipt, and shareable Forge Report URL.",
+            "forge_investigation": "Inspect the held-out EvalTables comparison, Registry lineage, and public Forge Report."
+          }
+        ],
+        "free_check_tests": [
+          "tests/test_bio_triage_mini.py",
+          "tests/test_mini_workshops.py"
+        ]
+      },
+      "recorded_links": {
+        "report_url": "https://forge.coreweave.com/wandb/fc-demo-2026/bio-triage-mini-dec2026/reports/Bio-ML-lead-series-triage-%C2%B7-55-minute-mini-workshop:-ed44936a--VmlldzoxODQyMzk1NA==",
+        "evaltables_heldout_url": "https://forge.coreweave.com/wandb/fc-demo-2026/bio-triage-mini-dec2026/panel/workshop-evaluation?nw=z33gys6xjqk",
+        "traces_url": "https://forge.coreweave.com/wandb/fc-demo-2026/bio-triage-mini-dec2026/weave/traces",
+        "evaluations_url": "https://forge.coreweave.com/wandb/fc-demo-2026/bio-triage-mini-dec2026/weave/evaluations"
+      }
+    },
+    {
+      "slug": "robotics_rollout_mini",
+      "mini_slug": "robotics-rollout",
+      "parent_workshop": "robotics_workcell",
+      "id": "robotics-rollout-mini",
+      "session_workshop_id": "robotics-rollout-mini",
+      "kind": "mini_workshop",
+      "title": "Robotics workcell recovery \u00b7 55-minute mini workshop",
+      "short_title": "Robotics workcell recovery",
+      "duration": "90 min (55m live + 35m Q&A)",
+      "compute_summary": "~4 min live runtime \u00b7 ~$0.05 inference budget",
+      "promise": "Recover stalled 6-DOF tabletop kitting picks without tote-rim collisions or fragile-vial crushes, inspect X-Z trajectories over server-side rollups, distill teleop and VLM recovery turns into a sub-2 ms 20 Hz controller, and promote :vN to W&B Registry.",
+      "situation": "Your tabletop kitting station (LeRobot SO-101 / 6-DOF arm) encounters occluded neighbors, coolant-slick pinions, fragile 8.0 N borosilicate vials, and a 140 mm tote wall. Raw wrist-camera streams cannot bloat station trace budgets, VLM planners take 3-5 seconds against a 50 ms (20 Hz) cycle, and every edge release requires an immutable rollback pointer.",
+      "dataset": "24 deterministic 6-DOF tabletop kitting episodes (6 calibration, 12 leader-arm teleop + teacher distillation pool, 6 sealed held-out shift episodes).",
+      "agent_lens_profile": {
+        "agent_name": "workcell-recovery-planner",
+        "agent_version": "v1-vlm-planner",
+        "agent_description": "6-DOF tabletop kitting grasp-and-lift recovery planner and distilled 20 Hz edge controller."
+      },
+      "workflow_version": "1",
+      "extras": [
+        "routing"
+      ],
+      "steps": [
+        [
+          "setup",
+          "Inspect scene & connect"
+        ],
+        [
+          "observe",
+          "v0 crash vs v1 VLM"
+        ],
+        [
+          "explore",
+          "3-stage trajectory & 20Hz"
+        ],
+        [
+          "distill",
+          "Distill v2 (<1ms @ 20Hz)"
+        ],
+        [
+          "release",
+          "Unseen shift & Registry"
+        ]
+      ],
+      "checkpoint_prefixes": [
+        "setup",
+        "observe",
+        "explore",
+        "distill",
+        "release"
+      ],
+      "comparison_labels": {
+        "robotics-rollout-calibration": {
+          "title": "Robotics Workcell Recovery \u00b7 Calibration",
+          "description": "Calibration workcell comparison across safe placement, collision clearance, and 20 Hz cycle compliance.",
+          "metrics": [
+            "safe_pass",
+            "zero_safety_violation",
+            "within_20hz_budget"
+          ]
+        },
+        "robotics-rollout-heldout": {
+          "title": "Robotics Workcell Recovery \u00b7 Unseen Shift Gate",
+          "description": "Unseen shift comparison between v1-vlm-planner and v2-distilled-controller across safe placement, zero-collision rate, and 20 Hz decision latency.",
+          "metrics": [
+            "safe_pass",
+            "zero_safety_violation",
+            "within_20hz_budget",
+            "placement_error_mm"
+          ]
+        }
+      },
+      "comparisons": {
+        "robotics-rollout-heldout": {
+          "title": "Unseen shift recovery",
+          "metrics": [
+            {
+              "key": "safe_pass",
+              "label": "Safe slot placement",
+              "unit": "fraction",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "safe_pass_mean"
+            },
+            {
+              "key": "within_20hz_budget",
+              "label": "20 Hz loop compliance (<=50 ms)",
+              "unit": "fraction",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "within_20hz_mean"
+            },
+            {
+              "key": "decision_latency_ms",
+              "label": "Decision latency",
+              "unit": "ms",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "latency_ms_mean"
+            }
+          ]
+        }
+      },
+      "authoring": {
+        "cells_module": "robotics_rollout_mini_cells",
+        "notebook": "notebooks/robotics_rollout_mini.py",
+        "runbook": "docs/run-robotics-rollout-mini.md",
+        "deck": {
+          "directory": "robotics_rollout_mini",
+          "parent_deck": "robotics",
+          "route": "mini/robotics-rollout",
+          "title": "Robotics workcell recovery \u00b7 55-minute mini workshop",
+          "file_stem": "forge-workshop-robotics-rollout-mini-slides",
+          "slide_count": 15,
+          "duration_minutes": 55,
+          "qa_minutes": 35,
+          "sections": [
+            {
+              "anchor": "setup",
+              "title": "Step 1 \u00b7 Cell & Simulator Isolation",
+              "start_minute": 0,
+              "duration_minutes": 8,
+              "slides": [1, 2, 3]
+            },
+            {
+              "anchor": "observe",
+              "title": "Step 2 \u00b7 Safety Envelope & VLM Trace",
+              "start_minute": 8,
+              "duration_minutes": 10,
+              "slides": [4, 5, 6]
+            },
+            {
+              "anchor": "explore",
+              "title": "Step 3 \u00b7 Trajectory & 20 Hz Explorer",
+              "start_minute": 18,
+              "duration_minutes": 12,
+              "slides": [7, 8, 9]
+            },
+            {
+              "anchor": "distill",
+              "title": "Step 4 \u00b7 Teleop + Teacher Distillation",
+              "start_minute": 30,
+              "duration_minutes": 13,
+              "slides": [10, 11, 12]
+            },
+            {
+              "anchor": "release",
+              "title": "Step 5 \u00b7 Shift Gate & Registry",
+              "start_minute": 43,
+              "duration_minutes": 12,
+              "slides": [13, 14, 15]
+            }
+          ]
+        },
+        "exercises": [
+          {
+            "id": "workcell-isolation-and-redaction",
+            "step": "setup",
+            "cell_id": "robotics_rollout_mini/action/connect_rob_btn",
+            "function": "ensure_robotics_project_and_connect",
+            "activity": "inspect",
+            "task": "Verify wrist-camera RGB frame and signed MCAP URL redaction, run an isolated 20 Hz kinematic rollout check, and connect your Forge project.",
+            "check_control": null,
+            "run_control": "connect_rob_btn",
+            "prerequisites": [],
+            "expected_output": "Sanitized frame payload, isolated 20 Hz trajectory verification, and a clean setup trace in Agent Lens.",
+            "forge_investigation": "Open the setup trace in Agent Lens and verify zero leaked camera base64 frames or signed bag URLs."
+          },
+          {
+            "id": "safety-envelope-and-vlm-planner",
+            "step": "observe",
+            "cell_id": "robotics_rollout_mini/action/run_vlm_btn",
+            "function": "run_v0_and_v1_calibration",
+            "activity": "implement",
+            "task": "Verify my_safety_envelope_check locally against crushed-vial and rim-clip fixtures, then run workcell-recovery-planner (v1-vlm-planner) across the 6 calibration episodes.",
+            "check_control": "check_safety_btn",
+            "run_control": "run_vlm_btn",
+            "prerequisites": [
+              "setup"
+            ],
+            "expected_output": "Passed local safety envelope check and 6 traced calibration conversations with clean child-span attribution.",
+            "forge_investigation": "Inspect workcell-recovery-planner in Agent Lens and compare ~3,000 ms VLM latency against the 50 ms station cycle."
+          },
+          {
+            "id": "workcell-trajectory-explorer",
+            "step": "explore",
+            "cell_id": "robotics_rollout_mini/action/run_explorer_btn",
+            "function": "build_workcell_explorer",
+            "activity": "inspect",
+            "task": "Query server-side /agents/spans/stats and failure breakdowns (~1.3 KB vs >312 KB raw dump) to render the X-Z Workcell Trajectory & 20 Hz Latency Explorer.",
+            "check_control": null,
+            "run_control": "run_explorer_btn",
+            "prerequisites": [
+              "observe"
+            ],
+            "expected_output": "Rendered two-panel Workcell Explorer SVG dashboard + exported standalone workcell-explorer.html.",
+            "forge_investigation": "Compare X-Z clearance over the 140 mm tote wall and 180 mm post against individual tool spans."
+          },
+          {
+            "id": "distill-20hz-edge-controller",
+            "step": "distill",
+            "cell_id": "robotics_rollout_mini/action/run_rob_distill_btn",
+            "function": "distill_and_evaluate_controller",
+            "activity": "implement",
+            "task": "Distill 12 leader-arm teleop and teacher recovery episodes into v2-distilled-controller (<2 ms CPU), export workcell_recovery_sft.jsonl, and refresh the explorer.",
+            "check_control": null,
+            "run_control": "run_rob_distill_btn",
+            "prerequisites": [
+              "explore"
+            ],
+            "expected_output": "Fitted v2-distilled-controller inside the <=50 ms (20 Hz) station zone with zero collisions and zero LLM tokens.",
+            "forge_investigation": "Inspect both controllers side by side in the updated Workcell Explorer and calibration EvalTables."
+          },
+          {
+            "id": "shift-gate-and-registry",
+            "step": "release",
+            "cell_id": "robotics_rollout_mini/action/run_rob_final_btn",
+            "function": "evaluate_shift_and_promote",
+            "activity": "inspect",
+            "task": "Freeze both controllers, evaluate the 6 unseen shift episodes once, promote the verified :vN artifact to W&B Registry (:edge-station), and publish a Forge Report.",
+            "check_control": null,
+            "run_control": "run_rob_final_btn",
+            "prerequisites": [
+              "distill"
+            ],
+            "expected_output": "Published robotics-rollout-heldout EvalTables comparison, pinned :vN rollback pointer, and shareable Forge Report URL.",
+            "forge_investigation": "Inspect unseen shift EvalTables, W&B Registry lineage, and public Forge Report."
+          }
+        ],
+        "free_check_tests": [
+          "tests/test_robotics_rollout_mini.py",
+          "tests/test_mini_workshops.py"
+        ]
+      },
+      "recorded_links": {
+        "report_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/reports/Robotics-workcell-recovery-%C2%B7-55-minute-mini-workshop:-2aa780f4--VmlldzoxODQyNDM4Mw==",
+        "evaltables_heldout_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/panel/workshop-evaluation?nw=8wqpjug5sjn",
+        "traces_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces",
+        "evaluations_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations"
+      }
+    },
+    {
+      "slug": "quant_alpha_mini",
+      "mini_slug": "quant-alpha",
+      "parent_workshop": "solar_autoresearch",
+      "id": "quant-alpha-mini",
+      "session_workshop_id": "quant-alpha-mini",
+      "kind": "mini_workshop",
+      "title": "Systematic signal autoresearch \u00b7 55-minute mini workshop",
+      "short_title": "Systematic signal autoresearch",
+      "duration": "90 min (55m live + 35m Q&A)",
+      "compute_summary": "~4 min live runtime \u00b7 ~$0.04 inference budget",
+      "promise": "Enforce causal walk-forward embargoes, steer a parallel Frontier Fleet via a shared Project Context backlog, render a server-side Regime & Compute Compass explorer, fit a turnover-penalized Ridge student, and promote to W&B Registry in 55 minutes.",
+      "situation": "Your systematic research team runs parallel coding agents across cross-sectional equity and futures baskets. Mis-indexed t0 close features create fake 3+ Sharpe backtests, unpenalized nonlinear models bleed net PnL during liquidity squeezes, and parallel agents waste compute repeating rejected ablations unless steered by a shared project backlog.",
+      "dataset": "24 walk-forward 32-instrument basket windows across 4 volatility regimes (6 development, 12 embargoed calibration, 6 sealed out-of-sample stress windows).",
+      "agent_lens_profile": {
+        "agent_name": "quant-alpha-researcher",
+        "agent_version": "v1-frontier-fleet",
+        "agent_description": "Walk-forward cross-sectional alpha research agent with causal embargo checks."
+      },
+      "workflow_version": "1",
+      "extras": [
+        "routing"
+      ],
+      "steps": [
+        [
+          "setup",
+          "Connect and isolate"
+        ],
+        [
+          "embargo",
+          "Embargo gate and Fleet"
+        ],
+        [
+          "compass",
+          "Regime and Compute Compass"
+        ],
+        [
+          "distill",
+          "Turnover-penalized student"
+        ],
+        [
+          "report",
+          "Sealed OOS and Registry"
+        ]
+      ],
+      "checkpoint_prefixes": [
+        "setup",
+        "embargo",
+        "compass",
+        "distill",
+        "report"
+      ],
+      "comparison_labels": {
+        "quant-alpha-heldout": {
+          "title": "Quant Signal Autoresearch \u00b7 Sealed Out-of-Sample Stress",
+          "description": "Out-of-sample comparison across leaked naive, unpenalized nonlinear Fleet A, and embargoed turnover-penalized Ridge student.",
+          "metrics": [
+            "positive_net_pnl",
+            "embargo_clean",
+            "net_pnl_bps",
+            "total_tokens"
+          ]
+        }
+      },
+      "comparisons": {
+        "quant-alpha-heldout": {
+          "title": "Out-of-sample regime stress",
+          "metrics": [
+            {
+              "key": "net_pnl_bps",
+              "label": "Mean net PnL (bps/bar)",
+              "unit": "bps",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "net_pnl_bps_mean"
+            },
+            {
+              "key": "positive_net_pnl",
+              "label": "Causal positive-bar win rate",
+              "unit": "fraction",
+              "direction": "max",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "positive_net_pnl_mean"
+            },
+            {
+              "key": "total_tokens",
+              "label": "Runtime LLM tokens / window",
+              "unit": "tokens",
+              "direction": "min",
+              "aggregate": "mean",
+              "report": true,
+              "summary_key": "total_tokens_mean"
+            }
+          ]
+        }
+      },
+      "authoring": {
+        "cells_module": "quant_alpha_mini_cells",
+        "notebook": "notebooks/quant_alpha_mini.py",
+        "runbook": "docs/run-quant-alpha-mini.md",
+        "deck": {
+          "directory": "quant_alpha_mini",
+          "parent_deck": "solar",
+          "route": "mini/quant-alpha",
+          "title": "Systematic signal autoresearch \u00b7 55-minute mini workshop",
+          "file_stem": "forge-workshop-quant-alpha-mini-slides",
+          "slide_count": 15,
+          "duration_minutes": 55,
+          "qa_minutes": 35,
+          "sections": [
+            {
+              "anchor": "setup",
+              "title": "Step 1 \u00b7 Desk Redaction & Quotas",
+              "start_minute": 0,
+              "duration_minutes": 8,
+              "slides": [1, 2, 3]
+            },
+            {
+              "anchor": "embargo",
+              "title": "Step 2 \u00b7 Embargo Gate & Frontier Fleet",
+              "start_minute": 8,
+              "duration_minutes": 12,
+              "slides": [4, 5, 6]
+            },
+            {
+              "anchor": "compass",
+              "title": "Step 3 \u00b7 Regime & Compute Compass",
+              "start_minute": 20,
+              "duration_minutes": 10,
+              "slides": [7, 8, 9]
+            },
+            {
+              "anchor": "distill",
+              "title": "Step 4 \u00b7 Turnover-Penalized Ridge Student",
+              "start_minute": 30,
+              "duration_minutes": 13,
+              "slides": [10, 11, 12]
+            },
+            {
+              "anchor": "report",
+              "title": "Step 5 \u00b7 Sealed OOS & Registry",
+              "start_minute": 43,
+              "duration_minutes": 12,
+              "slides": [13, 14, 15]
+            }
+          ]
+        },
+        "exercises": [
+          {
+            "id": "connect-desk-hygiene",
+            "step": "setup",
+            "cell_id": "quant_alpha_mini/action/connect_quant_btn",
+            "function": "connect_quant_session",
+            "activity": "inspect",
+            "task": "Connect your Forge project, verify Dedicated-safe routing and proprietary_alpha_expr redaction, and configure your workspace byte quota.",
+            "check_control": null,
+            "run_control": "connect_quant_btn",
+            "prerequisites": [],
+            "expected_output": "Saved project access receipt with redacted desk expression preview.",
+            "forge_investigation": "Verify the target Forge project exists with zero raw desk strings leaked."
+          },
+          {
+            "id": "embargo-gate-and-fleet",
+            "step": "embargo",
+            "cell_id": "quant_alpha_mini/action/run_fleet_btn",
+            "function": "select_causal_features",
+            "function_source": "src/forge_workshop_kit/quant_alpha/panels.py",
+            "activity": "implement",
+            "task": "Check select_causal_features locally (embargo_bars >= 1, zero _t0 or forward columns), run the parallel Frontier Fleet, and persist project-context.json.",
+            "check_control": "check_embargo_btn",
+            "run_control": "run_fleet_btn",
+            "prerequisites": [
+              "setup"
+            ],
+            "expected_output": "Clean Agent Lens span contract and duplicate_rejected status on repeated t0 lookahead proposal.",
+            "forge_investigation": "Inspect PROJECT_CONTEXT.md and the exported Agent Lens trace."
+          },
+          {
+            "id": "regime-compute-compass",
+            "step": "compass",
+            "cell_id": "quant_alpha_mini/action/run_quant_compass_btn",
+            "function": "build_quant_compass",
+            "activity": "inspect",
+            "task": "Query server-side summary rollups (~1.9 KB vs >314 KB raw dump) and render the standalone Regime & Compute Compass HTML explorer.",
+            "check_control": null,
+            "run_control": "run_quant_compass_btn",
+            "prerequisites": [
+              "embargo"
+            ],
+            "expected_output": "Interactive SVG Compute Compass + 4-regime Net PnL table + exported quant-regime-compass.html.",
+            "forge_investigation": "Contrast Fleet A's +3.63 Gross IR against its -2.69 Net IR after spread churn."
+          },
+          {
+            "id": "fit-turnover-penalized-student",
+            "step": "distill",
+            "cell_id": "quant_alpha_mini/action/run_quant_distill_btn",
+            "function": "fit_and_record_quant_student",
+            "activity": "implement",
+            "task": "Fit v2-embargoed-net-ridge on the 12 embargoed calibration windows with spread damping and prev_weight anchoring, and update PROJECT_CONTEXT.md.",
+            "check_control": null,
+            "run_control": "run_quant_distill_btn",
+            "prerequisites": [
+              "compass"
+            ],
+            "expected_output": "v2-embargoed-net-ridge reaches PARETO LEADER at 0.2x compute and 0 runtime LLM tokens.",
+            "forge_investigation": "Inspect refreshed Compute Compass and updated champion in PROJECT_CONTEXT.md."
+          },
+          {
+            "id": "oos-stress-and-registry",
+            "step": "report",
+            "cell_id": "quant_alpha_mini/action/run_quant_final_btn",
+            "function": "evaluate_oos_and_promote_quant",
+            "activity": "inspect",
+            "task": "Evaluate frozen v0, v1, and v2 once on the 6 sealed out-of-sample stress windows, publish EvalTables (+ optional CES), register :vN, and publish a Forge Report.",
+            "check_control": null,
+            "run_control": "run_quant_final_btn",
+            "prerequisites": [
+              "distill"
+            ],
+            "expected_output": "Published quant-alpha-heldout comparison, all 3 OOS gates green, and shareable Forge Report.",
+            "forge_investigation": "Open the sealed OOS EvalTables comparison and Forge Report."
+          }
+        ],
+        "free_check_tests": [
+          "tests/test_quant_alpha_mini.py",
+          "tests/test_project_context.py",
+          "tests/test_mini_workshops.py"
+        ]
+      },
+      "recorded_links": {
+        "report_url": "https://forge.coreweave.com/wandb/fc-demo-2026/quant-alpha-studio-v1/reports/Systematic-signal-autoresearch-%C2%B7-55-minute-mini-workshop:-e13485f4--VmlldzoxODQyNTMwMQ==",
+        "evaltables_heldout_url": "https://forge.coreweave.com/wandb/fc-demo-2026/quant-alpha-studio-v1/weave/evaluations",
+        "traces_url": "https://forge.coreweave.com/wandb/fc-demo-2026/quant-alpha-studio-v1/weave/traces",
+        "evaluations_url": "https://forge.coreweave.com/wandb/fc-demo-2026/quant-alpha-studio-v1/weave/evaluations",
+        "evaluation_studio_url": "https://forge.coreweave.com/evaluation-studio/fc-demo-2026/quant-alpha-studio-v1/overview"
       }
     }
   ]

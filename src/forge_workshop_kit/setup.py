@@ -20,6 +20,16 @@ def save_access(session, result):
         state['publications']['setup/access'] = {**result, 'checked_at': time.time()}
 
 
+def sync_ces_preference(session, checkbox_value: bool, *, had_session: bool = False) -> bool:
+    """Apply the Setup CES add-on toggle without clobbering a restored True preference on cold reconnect."""
+    explicit_off = str(os.getenv('WORKSHOP_ENABLE_CES', '')).strip().lower() in ('0', 'false', 'no', 'off')
+    if checkbox_value:
+        session.set_ces_enabled(True)
+    elif had_session or explicit_off:
+        session.set_ces_enabled(False)
+    return bool(session.enable_ces)
+
+
 def capabilities(session):
     """Describe what has actually been verified; never probe inference on setup."""
     if session is None:
@@ -48,7 +58,23 @@ def capabilities(session):
          'What this means': 'Checked when you publish an evaluation from saved results.'},
         {'Capability': 'Native EvalTables', 'Status': status(comparisons, 'native_status', 'published'),
          'What this means': 'Separate from execution and Weave. A failed upload does not erase your results.'},
-    ]
+    ] + (
+        [
+            {
+                'Capability': 'Evaluation Studio (CES)',
+                'Status': (
+                    'Verified from saved work'
+                    if any(row.get('ces_status') == 'published' for row in comparisons)
+                    else 'Upload needs attention'
+                    if any('ces_status' in row for row in comparisons)
+                    else 'Enabled (checked on first comparison)'
+                ),
+                'What this means': 'Optional add-on mode alongside Weave EvalTables (requires evaluation_studio access).',
+            }
+        ]
+        if (bool(getattr(session, 'enable_ces', False)) or any('ces_status' in row for row in comparisons))
+        else []
+    )
 
 
 def recovery_label(workshop, row):

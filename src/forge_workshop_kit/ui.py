@@ -51,7 +51,9 @@ def heading(title, description, *, theme='office', eyebrow=None):
     labels = {'neutral': 'Forge workshop', 'office': 'Pending, Inc. · Forge workshop',
               'lab': 'Solar Forecasting Lab · Forge workshop',
               'routing': 'Customer support · Forge workshop',
-              'inspection': 'PCB inspection · Forge workshop'}
+              'inspection': 'PCB inspection · Forge workshop',
+              'bio': 'Bio-ML Lead Triage · Forge workshop',
+              'robotics': 'Embodied Manipulation Lab · Forge workshop'}
     if theme not in labels:
         raise ValueError('Unknown workshop theme.')
     content = (f'<div class="workshop-label">{escape(eyebrow or labels[theme])}</div>'
@@ -126,19 +128,40 @@ def result(title, fields, status='complete', detail=None):
     return f'<section class="workshop-result" data-status="{escape(status, quote=True)}" aria-label="{escape(title, quote=True)}"><h3>{escape(title)}</h3><dl>{rows}</dl>{more}</section>'
 
 
-def context(session):
+def context(session, extra_items=None):
     if session is None:
-        return ''
+        if not extra_items:
+            return ''
+        return '<div class="workshop-context">' + ''.join(
+            f'<span>{escape(f"{k}: {v}" if isinstance(item, tuple) and len(item) == 2 else str(item))}</span>'
+            for item in extra_items
+            for k, v in ([item] if isinstance(item, tuple) and len(item) == 2 else [(None, item)])
+        ) + '</div>'
     state = session.read()
     requests = state.get('requests', {}).values()
     observed = sum(float(r.get('observed_usd') or 0) for r in requests)
     unknown = sum(float(r.get('unknown_usd') or 0) for r in requests)
-    return '<div class="workshop-context">' + ''.join(f'<span>{escape(v)}</span>' for v in (
-        f'Project: {session.project}', 'Tools and training: this notebook runtime',
+    ing = session.telemetry_summary() if hasattr(session, 'telemetry_summary') else {
+        'used_bytes': 0, 'budget_bytes': 8 * 1024 * 1024, 'actor_persona': 'human_interactive',
+    }
+    used_kib = ing['used_bytes'] / 1024.0
+    cap_mib = ing['budget_bytes'] / (1024.0 * 1024.0)
+    items = [
+        f'Project: {session.project}',
+        f"Persona: {ing['actor_persona']}",
         f'Inference allowance: ${session.budget_usd:.2f}',
         f'Measured inference: ${observed:.4f} · bounded unknown: ${unknown:.4f}',
+        f'Trace ingestion: {used_kib:.1f} KiB / {cap_mib:.1f} MiB budget',
         'Notebook compute is billed separately',
-    )) + '</div>'
+    ]
+    if getattr(session, 'enable_ces', False):
+        items.append('Evaluation Studio (CES): enabled')
+    for item in extra_items or ():
+        if isinstance(item, tuple) and len(item) == 2:
+            items.append(f'{item[0]}: {item[1]}')
+        else:
+            items.append(str(item))
+    return '<div class="workshop-context">' + ''.join(f'<span>{escape(v)}</span>' for v in items) + '</div>'
 
 
 def diff(before, after):
@@ -223,6 +246,40 @@ def _weave_url(reference):
     return 'https://wandb.ai/' + '/'.join(quote(p, safe='') for p in parts[:2]) + '/weave/objects/' + quote(name, safe='') + '/versions/' + quote(version, safe='')
 
 
+_COMPARISON_TITLES = {
+    'solar-images-final': 'Solar images · final',
+    'solar-measurements-final': 'GOES measurements · final',
+    'pending-final': 'Office cases · final',
+    'pending-development': 'Office tickets · development',
+    'pending-timeout-repair': 'Timeout recovery · code repair',
+    'pending-mini-dev': 'Office tickets · mini development',
+    'pending-mini-final': 'Office cases · mini held-out',
+    'banking-routing-final': 'Customer requests · final',
+    'banking-routing-judge-alignment': 'Routing judge · reviewed cases',
+    'banking-routing-release-drill': 'Routing release drill · loader check',
+    'visual-inspection-final': 'Circuit boards · final',
+    'airline-development': 'Airline bookings · development',
+    'airline-final': 'Airline bookings · reserved',
+    'airline-subsequent': 'Airline bookings · subsequent',
+    'bio-triage-heldout': 'Bio lead triage · held-out',
+    'robotics-rollout-calibration': 'Workcell picks · calibration',
+    'robotics-rollout-heldout': 'Workcell picks · held-out shift',
+    'robotics-workcell-heldout': 'Workcell 6-DOF picks · held-out shift',
+}
+
+
+def ces_addon_checkbox(
+    mo,
+    session=None,
+    *,
+    label='Optional add-on: also publish comparisons to CoreWeave Evaluation Studio (CES)',
+):
+    from .endpoints import ces_enabled
+
+    default = bool(session.enable_ces) if session is not None and hasattr(session, 'enable_ces') else ces_enabled()
+    return mo.ui.checkbox(value=default, label=label)
+
+
 def _comparison_label(record, ordinal):
     """Name a saved comparison from its published object, including legacy receipts."""
     for label, version in record.items():
@@ -230,14 +287,7 @@ def _comparison_label(record, ordinal):
             continue
         if version.get('comparison_name'):
             name = version['comparison_name']
-            return {'solar-images-final': 'Solar images · final',
-                    'solar-measurements-final': 'GOES measurements · final',
-                    'pending-final': 'Office cases · final',
-                    'pending-development': 'Office tickets · development',
-                    'pending-timeout-repair': 'Timeout recovery · code repair',
-                    'banking-routing-final': 'Customer requests · final',
-                    'banking-routing-judge-alignment': 'Routing judge · reviewed cases',
-                    'visual-inspection-final': 'Circuit boards · final'}.get(name, name.replace('-', ' ').capitalize())
+            return _COMPARISON_TITLES.get(name, name.replace('-', ' ').capitalize())
         for field, suffix in (('evaluation', 'evaluation'), ('dataset', 'cases')):
             reference = version.get(field, '')
             if not isinstance(reference, str) or not reference.startswith('weave:///'):
@@ -249,15 +299,7 @@ def _comparison_label(record, ordinal):
             ending = f'-{label}-{suffix}'
             if name.endswith(ending):
                 name = name[:-len(ending)]
-                return {'solar-images-final': 'Solar images · final',
-                        'solar-measurements-final': 'GOES measurements · final',
-                        'pending-final': 'Office cases · final',
-                        'pending-development': 'Office tickets · development',
-                        'pending-timeout-repair': 'Timeout recovery · code repair',
-                        'banking-routing-final': 'Customer requests · final',
-                        'banking-routing-judge-alignment': 'Routing judge · reviewed cases',
-                        'visual-inspection-final': 'Circuit boards · final'}.get(
-                            name, name.replace('-', ' ').capitalize())
+                return _COMPARISON_TITLES.get(name, name.replace('-', ' ').capitalize())
     return f'Saved comparison {ordinal}'
 
 
@@ -267,7 +309,8 @@ def comparison_links(receipt, *, suffix=''):
     for label, row in receipt.items():
         if not isinstance(row, dict):
             continue
-        prefix = _comparison_label(receipt, suffix or 1) + " / " + label
+        title_base = _comparison_label(receipt, suffix or 1)
+        prefix = title_base + " / " + label
         if suffix:
             prefix += ' · ' + suffix
         if row.get('run'):
@@ -276,7 +319,12 @@ def comparison_links(receipt, *, suffix=''):
             if row.get('native_url'):
                 found[prefix + ' · EvalTables results'] = row['native_url']
             if row.get('native_comparison_url'):
-                found[_comparison_label(receipt, suffix or 1) + (' · ' + suffix if suffix else '') + ' · Compare in EvalTables'] = row['native_comparison_url']
+                found[title_base + (' · ' + suffix if suffix else '') + ' · Compare in EvalTables'] = row['native_comparison_url']
+        if row.get('ces_status') == 'published':
+            if row.get('ces_url'):
+                found[prefix + ' · Evaluation Studio'] = row['ces_url']
+            if row.get('ces_overview_url'):
+                found[title_base + (' · ' + suffix if suffix else '') + ' · Compare in Evaluation Studio'] = row['ces_overview_url']
         for key, title in (('dataset', 'cases'), ('evaluation', 'Weave evaluation')):
             url = _weave_url(row.get(key, ''))
             if url:
@@ -285,6 +333,8 @@ def comparison_links(receipt, *, suffix=''):
 
 
 def publication(mo, session, *, names=()):
+    from .endpoints import ces_enabled
+
     rows = []
     destinations = {}
     errors = []
@@ -292,9 +342,16 @@ def publication(mo, session, *, names=()):
     comparison_number = 0
     if session is None:
         return mo.md('Connect to your project to publish evidence.')
-    for key, record in session.read()['publications'].items():
+    state_pubs = session.read()['publications']
+    show_ces = bool(getattr(session, 'enable_ces', False) or ces_enabled()) or any(
+        isinstance(version, dict) and 'ces_status' in version
+        for key, record in state_pubs.items()
+        if key.startswith('comparison/') and isinstance(record, dict)
+        for version in record.values()
+    )
+    for key, record in state_pubs.items():
         if key.startswith('comparison/'):
-            if not isinstance(record, dict) or not any(isinstance(version, dict) and any(field in version for field in ('run', 'native_status', 'weave_status', 'comparison_name')) for version in record.values()):
+            if not isinstance(record, dict) or not any(isinstance(version, dict) and any(field in version for field in ('run', 'native_status', 'weave_status', 'ces_status', 'comparison_name')) for version in record.values()):
                 continue
             if names and not any(isinstance(version, dict) and version.get('comparison_name') in names for version in record.values()):
                 continue
@@ -307,11 +364,18 @@ def publication(mo, session, *, names=()):
                 if not isinstance(version, dict):
                     continue
                 destination_label = comparison + ' / ' + label
-                rows.append({'Comparison': comparison, 'Version': label, 'Weave': version.get('weave_status', 'not published'),
-                             'Native EvalTables': version.get('native_status', 'not published'),
-                             'Backend': 'Weave Preview' if version.get('native_backend') == 'weave' else version.get('native_backend', ''),
-                             'Aligned view': 'Ready' if version.get('native_comparison_url') else 'Unavailable' if version.get('native_comparison_error') else 'Not published',
-                             'Result run': version.get('run', '')})
+                row_item = {
+                    'Comparison': comparison,
+                    'Version': label,
+                    'Weave': version.get('weave_status', 'not published'),
+                    'Native EvalTables': version.get('native_status', 'not published'),
+                    'Backend': 'Weave Preview' if version.get('native_backend') == 'weave' else version.get('native_backend', ''),
+                    'Aligned view': 'Ready' if version.get('native_comparison_url') else 'Unavailable' if version.get('native_comparison_error') else 'Not published',
+                }
+                if show_ces:
+                    row_item['Evaluation Studio'] = version.get('ces_status', 'not published')
+                row_item['Result run'] = version.get('run', '')
+                rows.append(row_item)
                 if version.get('run'):
                     destinations[destination_label + ' · comparison run'] = version['run']
                 if version.get('native_status') == 'published':
@@ -319,17 +383,32 @@ def publication(mo, session, *, names=()):
                         destinations[destination_label + ' · EvalTables results'] = version['native_url']
                     if version.get('native_comparison_url'):
                         destinations[comparison + ' · Compare in EvalTables'] = version['native_comparison_url']
+                if show_ces and version.get('ces_status') == 'published':
+                    if version.get('ces_url'):
+                        destinations[destination_label + ' · Evaluation Studio'] = version['ces_url']
+                    if version.get('ces_overview_url'):
+                        destinations[comparison + ' · Compare in Evaluation Studio'] = version['ces_overview_url']
                 for field in ('evaluation', 'dataset'):
                     url = _weave_url(version.get(field))
                     if url:
                         destinations[destination_label + ' · Weave ' + field] = url
-                for field in ('weave_error', 'native_error', 'native_comparison_error'):
+                error_fields = ('weave_error', 'native_error', 'native_comparison_error', 'ces_error') if show_ces else ('weave_error', 'native_error', 'native_comparison_error')
+                for field in error_fields:
                     if version.get(field):
                         errors.append(destination_label + ': ' + version[field])
     if not rows:
         return mo.md('Comparisons have not been published yet. Saved executions remain available locally.')
-    partial = bool(errors) or any(r['Native EvalTables'] != 'published' or r['Weave'] != 'published' for r in rows)
-    elements = [mo.md('**Compare in Forge** · The native comparison opens Evaluation Tables (Preview) in your W&B workspace. Match the same case across versions. Missing scores stay blank.'), mo.Html(links(destinations)),
+    partial = (
+        bool(errors)
+        or any(r['Native EvalTables'] != 'published' or r['Weave'] != 'published' for r in rows)
+        or (show_ces and any(r.get('Evaluation Studio') not in ('published', 'not published') for r in rows))
+    )
+    intro = (
+        '**Compare in Forge** · Comparisons publish to Evaluation Tables (Preview) and CoreWeave Evaluation Studio (CES add-on). Match the same case across versions; missing scores stay blank.'
+        if show_ces
+        else '**Compare in Forge** · The native comparison opens Evaluation Tables (Preview) in your W&B workspace. Match the same case across versions. Missing scores stay blank.'
+    )
+    elements = [mo.md(intro), mo.Html(links(destinations)),
                 mo.ui.table(rows, selection=None, show_column_summaries=False)]
     if partial:
         elements.append(mo.callout(mo.md('Some comparisons could not be uploaded. You can still use the notebook results and the links above. Retry the upload from saved work without running the experiment again.'), kind='warn'))

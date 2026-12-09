@@ -60,6 +60,15 @@
       "source_sha256": "2c1b6f98d8608a1ab3890a9372e588aab3d353547a4e409d23eb485a9dfe0dd4",
       "anonymous_readback": true,
       "hosted_notebook_url": "https://forge.coreweave.com/notebooks/Tm90ZWJvb2s6MTU5MzU=/view"
+    },
+    "robotics": {
+      "title": "Recover stalled robot picks and distill a 20 Hz edge policy",
+      "url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/reports/Robotics-workcell-recovery-%C2%B7-55-minute-mini-workshop:-2aa780f4--VmlldzoxODQyNDM4Mw==",
+      "notebook_url": "https://ash0ts.github.io/forge-workshop-kit/packet/start/robotics.html",
+      "deck_url": "https://ash0ts.github.io/forge-workshop-kit/robotics/",
+      "source": "reports/robotics.md",
+      "source_sha256": "robotics-3stage-dec2026",
+      "anonymous_readback": true
     }
   }
 }

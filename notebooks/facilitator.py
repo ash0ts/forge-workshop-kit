@@ -106,18 +106,18 @@ def _():
     from datetime import datetime, timezone
     import marimo as mo
     from forge_workshop_kit.monitoring import monitor, load_roster, save_roster
-    from forge_workshop_kit.manifest import list_workshops
+    from forge_workshop_kit.manifest import list_mini_workshops, list_workshops
     monitor_roster_path = Path(os.getenv("WORKSHOP_MONITOR_ROSTER", ".workshop/facilitator/roster.json"))
     get_roster, set_roster = mo.state(load_roster(monitor_roster_path))
-    return (Path, datetime, get_roster, list_workshops, load_roster, mo, monitor, monitor_roster_path, os, save_roster, set_roster, timezone,)
+    return (Path, datetime, get_roster, list_mini_workshops, list_workshops, load_roster, mo, monitor, monitor_roster_path, os, save_roster, set_roster, timezone,)
 
 
 # workshop-cell: facilitator/definitions/monitor_intro
 @app.cell(hide_code=True)
-def _(get_roster, list_workshops, mo):
+def _(get_roster, list_mini_workshops, list_workshops, mo):
     monitor_intro = mo.md("# Workshop progress\nAdd participants’ public project links and save the roster. This notebook reads their progress; it cannot run their code. A missing update means unknown. Ask the participant before assuming a run failed.")
     _saved = get_roster()
-    _options = {row["title"]: row["id"] for row in list_workshops()}
+    _options = {row["title"]: row["id"] for row in [*list_workshops(), *list_mini_workshops()]}
     _default = next((label for label, value in _options.items() if value == _saved.get("workshop")), next(iter(_options)))
     roster_form = mo.Html("<section><h3>Participants</h3>{projects}{workshop}<details><summary>Filter updates or select one notebook copy</summary>{since}{until}{workspace}{session}</details></section>").batch(
         projects= mo.ui.text_area(value="\n".join(_saved.get("projects", [])), label="Project links or entity/project, one per line", full_width=True),

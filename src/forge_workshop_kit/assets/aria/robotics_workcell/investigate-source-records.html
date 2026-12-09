@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robotics Workcell / Investigate this result / source values</title><style>
+:root { color-scheme:light dark; --paper:#f7f3e8; --ink:#142c32; --accent:#136b70; --line:#bec9c4; }
+@media(prefers-color-scheme:dark) { :root { --paper:#152528; --ink:#ecede3; --accent:#8cdbce; --line:#526968; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.55 system-ui,sans-serif; }
+main { max-width:1080px; margin:auto; padding:32px 28px; }
+h1 { font-size:clamp(1.8rem,4vw,3rem); line-height:1.14; margin:.5em 0; }
+h2 { font-size:1.35rem; margin-top:1.6em; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+a:focus-visible,summary:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+.notice { padding:16px 20px; border-left:5px solid var(--accent); }
+table { width:100%; border-collapse:collapse; table-layout:fixed; }
+th,td { padding:12px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:anywhere; }
+th:first-child,td:first-child { width:35%; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.6 ui-monospace,monospace; padding:18px; border:1px solid var(--line); border-radius:8px; }
+.response { white-space:pre-wrap; overflow-wrap:anywhere; padding:20px; border:1px solid var(--line); }
+img { display:block; max-width:100%; height:auto; }
+.capture-frame { position:relative; }
+.capture-box { position:absolute; border:2px solid #ffcf66; pointer-events:none; }
+.capture-box b { position:absolute; top:-1.2em; left:-2px; padding:0 6px; color:#142c32; background:#ffcf66; font:700 13px/1.4 system-ui,sans-serif; }
+small { opacity:.8; }
+@media(max-width:600px) { main { padding:20px 16px; } th,td { padding:8px 5px; font-size:15px; } }
+</style></head><body><main><h1>Robotics Workcell / Investigate this result / source values</h1><p class="notice"><strong>Saved-record excerpt.</strong> These are the exact values supplied in the instructor’s recorded prompt. This page is a local teaching view, not a native Forge capture and not a participant execution.</p><p>Recorded calibration summary excerpt and public Weave trace reference; no heldout_shift records included.</p><h2>Open the source records</h2><ul><li><a href="https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces">robotics/v1-vlm-planner/cell-cal-06</a></li></ul><h2>Values supplied to ARIA</h2><table><thead><tr><th>Source field</th><th>Recorded value</th></tr></thead><tbody><tr><th scope="row">v0_summary.version</th><td>&quot;v0-open-loop&quot;</td></tr><tr><th scope="row">v0_summary.episodes</th><td>6</td></tr><tr><th scope="row">v0_summary.safe_task_success_rate</th><td>0.1667</td></tr><tr><th scope="row">v0_summary.zero_collision_rate</th><td>0.1667</td></tr><tr><th scope="row">v0_summary.within_20hz_budget_rate</th><td>1.0</td></tr><tr><th scope="row">v0_summary.avg_latency_ms</th><td>0.21</td></tr><tr><th scope="row">v1_summary.version</th><td>&quot;v1-vlm-planner&quot;</td></tr><tr><th scope="row">v1_summary.episodes</th><td>6</td></tr><tr><th scope="row">v1_summary.safe_task_success_rate</th><td>1.0</td></tr><tr><th scope="row">v1_summary.zero_collision_rate</th><td>1.0</td></tr><tr><th scope="row">v1_summary.within_20hz_budget_rate</th><td>0.0</td></tr><tr><th scope="row">v1_summary.avg_latency_ms</th><td>8415.4</td></tr><tr><th scope="row">v1_summary.avg_tokens_per_episode</th><td>1632.0</td></tr></tbody></table><details><summary>Complete supplied excerpt</summary><pre>{
+  &quot;v0_summary&quot;: {
+    &quot;version&quot;: &quot;v0-open-loop&quot;,
+    &quot;episodes&quot;: 6,
+    &quot;safe_task_success_rate&quot;: 0.1667,
+    &quot;zero_collision_rate&quot;: 0.1667,
+    &quot;within_20hz_budget_rate&quot;: 1.0,
+    &quot;avg_latency_ms&quot;: 0.21
+  },
+  &quot;v1_summary&quot;: {
+    &quot;version&quot;: &quot;v1-vlm-planner&quot;,
+    &quot;episodes&quot;: 6,
+    &quot;safe_task_success_rate&quot;: 1.0,
+    &quot;zero_collision_rate&quot;: 1.0,
+    &quot;within_20hz_budget_rate&quot;: 0.0,
+    &quot;avg_latency_ms&quot;: 8415.4,
+    &quot;avg_tokens_per_episode&quot;: 1632.0
+  }
+}</pre></details><p><a href="investigate-transcript.html">Read the actual ARIA conversation</a></p></main></body></html>

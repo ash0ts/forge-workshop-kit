@@ -35,7 +35,7 @@ def _header_metadata(header: str) -> dict:
 
 
 def test_mini_workshops_preserve_core_catalog_invariants():
-    assert len(list_workshops()) == 6
+    assert len(list_workshops()) == 7
     assert {row["slug"] for row in list_templates()} == {
         "starter",
         "facilitator",
@@ -45,6 +45,7 @@ def test_mini_workshops_preserve_core_catalog_invariants():
         "visual_inspection",
         "transit_factory",
         "airline_monitoring",
+        "robotics_workcell",
     }
     minis = list_mini_workshops()
     assert len(minis) >= 1

@@ -23,7 +23,7 @@ jobs:
       - run: python -m unittest discover -s skills/teenage-engineering-visualizations/scripts -p test_renderer.py
       - run: uv run --all-extras python scripts/build_notebooks.py
       - run: git diff --exit-code -- notebooks
-      - run: uv run --all-extras marimo check notebooks/starter.py notebooks/facilitator.py notebooks/solar_autoresearch.py notebooks/pending_inc.py notebooks/pending_inc_mini.py notebooks/request_routing.py notebooks/visual_inspection.py notebooks/transit_factory.py notebooks/airline_monitoring.py
+      - run: uv run --all-extras marimo check notebooks/starter.py notebooks/facilitator.py notebooks/solar_autoresearch.py notebooks/pending_inc.py notebooks/pending_inc_mini.py notebooks/bio_triage_mini.py notebooks/robotics_rollout_mini.py notebooks/quant_alpha_mini.py notebooks/robotics_workcell.py notebooks/request_routing.py notebooks/visual_inspection.py notebooks/transit_factory.py notebooks/airline_monitoring.py
   base:
     strategy:
       fail-fast: false
@@ -46,7 +46,7 @@ jobs:
         run: uv sync --frozen --no-dev
       - if: matrix.extra == 'pending'
         run: uv sync --frozen --no-dev --extra pending
-      - run: uv run --no-sync python -c "import importlib.util; from forge_workshop_kit.manifest import list_mini_workshops, list_workshops; assert len(list_workshops()) == 6; assert len(list_mini_workshops()) >= 1; assert importlib.util.find_spec('torch') is None; assert importlib.util.find_spec('sunpy') is None"
+      - run: uv run --no-sync python -c "import importlib.util; from forge_workshop_kit.manifest import list_mini_workshops, list_workshops; assert len(list_workshops()) == 7; assert len(list_mini_workshops()) >= 3; assert importlib.util.find_spec('torch') is None; assert importlib.util.find_spec('sunpy') is None"
       - run: uv run --no-sync marimo check notebooks/starter.py notebooks/facilitator.py
       - if: matrix.extra == 'pending'
         run: uv run --no-sync marimo check notebooks/pending_inc.py notebooks/pending_inc_mini.py

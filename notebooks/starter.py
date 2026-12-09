@@ -115,18 +115,20 @@ def _(mo, setup, ui):
     mo.md("# My workshop\nOpen this notebook locally and connect it to your own Forge project, then replace the square calculation below with your own exercise. The tracing scopes show how to send its arguments and result to Agent Lens.")
     _context=setup.project_context()
     project=mo.ui.text(value=_context["project"],label="entity/project",disabled=_context["hosted"] and _context["detected"])
+    starter_enable_ces=ui.ces_addon_checkbox(mo)
     connect=mo.ui.run_button(label="Check project access")
-    mo.vstack([mo.Html(ui.result("Copied notebook project", {"Project": _context["project"]})) if _context["hosted"] and _context["detected"] else project,connect])
-    return (connect, project,)
+    mo.vstack([mo.Html(ui.result("Copied notebook project", {"Project": _context["project"]})) if _context["hosted"] and _context["detected"] else project,starter_enable_ces,connect])
+    return (connect, project, starter_enable_ces,)
 
 
 # workshop-cell: starter/action/connect
 @app.cell
-def _(WorkshopSession, connect, mo, project, setup):
+def _(WorkshopSession, connect, mo, project, setup, starter_enable_ces):
     mo.stop(not connect.value)
     session=WorkshopSession.from_environment("starter",project=project.value)
     _access=session.check_access()
     session.restore()
+    setup.sync_ces_preference(session,starter_enable_ces.value)
     setup.save_access(session,_access)
     mo.ui.table(setup.capabilities(session), selection=None, pagination=False)
     return (session,)

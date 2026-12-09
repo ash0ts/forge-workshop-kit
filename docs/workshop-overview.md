@@ -2,7 +2,7 @@
 
 An agent can return a convincing answer after changing the wrong booking. A classifier can score well and still route requests incorrectly after release. Two coding agents can finish their assignments while the combined application fails its checks.
 
-In these six Python workshops, you inspect a result like this and work through the code responsible for it. Then you make a small change and test what happens. Each workshop includes a worked example, editable notebook, illustrated deck, saved results, and a facilitator guide.
+In these seven full Python workshops (and three 90-minute mini workshops), you inspect a result like this and work through the code responsible for it. Then you make a small change and test what happens. Each workshop includes a worked example, editable notebook, illustrated deck, saved results, and a facilitator guide.
 
 Watch the [ten-minute captioned tour](https://ash0ts.github.io/forge-workshop-kit/walkthrough/) to see the exercises and their saved Forge records before choosing one.
 
@@ -16,6 +16,7 @@ Watch the [ten-minute captioned tour](https://ash0ts.github.io/forge-workshop-ki
 | Circuit-board inspection | Compare whole-image and patch features on real photographs. Inspect missed defects and test equal-budget labeling policies. | 4 hours |
 | Transit software factory | Coordinate coding agents building a departure board. Integrate their patches and test whether a verified lesson helps the next build. | 6 hours |
 | Airline monitoring | Inspect simulated booking changes, review a monitoring rule, reconstruct regression cases, and test a repair. | 6 hours |
+| Robotics workcell | Enforce trajectory clearance and fragile-part grip gates on 6-DOF kitting picks, inspect VLM planner rollouts, and distill a 20 Hz edge controller. | 3½ hours |
 
 The durations include hands-on exercises and breaks. All workshops assume basic Python. The supplied data is public or fictional; use it when working in a public project.
 
@@ -26,6 +27,11 @@ When a group has 90 minutes (`55m` live walkthrough + `35m` Q&A) rather than a h
 | Mini workshop | Condensed scope | Duration |
 | --- | --- | --- |
 | [Pending, Inc. (Mini)](run-pending-mini.md) | Five steps from a one-page support handbook through MCP timeout recovery, ledger vs. judge scoring, manual skill vs. editor-agent harness edits, and a held-out Forge Report. | 55 min live + 35 min Q&A |
+| [Bio-ML Lead-Series Triage (Mini)](run-bio-triage-mini.md) | Five steps covering proprietary SMILES redaction, Editable ClinTox safety checks, a server-side Compute Compass explorer, teacher-to-student distillation, and W&B Registry promotion. | 55 min live + 35 min Q&A |
+| [Robotics Workcell Recovery (Mini)](run-robotics-rollout-mini.md) | Five steps covering 6-DOF tabletop kitting safety gates, VLM recovery trajectories, distillation into a sub-2 ms 20 Hz controller, and W&B Registry promotion. | 55 min live + 35 min Q&A |
+| [Systematic Signal Autoresearch (Mini)](run-quant-alpha-mini.md) | Five steps covering walk-forward `t0` embargo checks, parallel `Frontier Fleet` coordination via `PROJECT_CONTEXT.md`, a server-side Regime & Compute Compass explorer, turnover-penalized Ridge distillation, and W&B Registry promotion. | 55 min live + 35 min Q&A |
+
+For mixed audiences where product managers or domain specialists work in the browser without local Python setup, pair any session with the [25-minute no-code Forge UI walkthrough](domain-expert-ui-walkthrough.md).
 
 ## Follow the work through Forge
 

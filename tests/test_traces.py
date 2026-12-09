@@ -131,3 +131,85 @@ def test_span_links_use_the_owning_turn_not_the_last_turn(tmp_path):
     links = span_links(session, stage.id)
     assert '/turns/first/spans/read-span' in links['1 · get_booking']
     assert '/turns/last/spans/write-span' in links['2 · update_booking']
+
+
+def test_agent_identity_never_falls_back_to_researcher_and_normalizes_tools(tmp_path):
+    from forge_workshop_kit.traces import normalize_tool_definitions, resolve_agent_identity
+
+    pending = WorkshopSession('test/project', 'pending-direct-teaching', state_dir=tmp_path / 'p')
+    resolved = resolve_agent_identity(pending, {'source_fingerprint': 'abcdef1234567890'}, agent_name='researcher')
+    assert resolved['agent_name'] == 'pending-ops-employee'
+    assert resolved['agent_version'] == 'v1-baseline-abcdef12'
+
+    # Nested OpenAI-style function tool defs are hoisted so top-level 'name' is always populated.
+    defs = normalize_tool_definitions(
+        [{'name': 'lookup_invoice', 'arguments': {'account_id': 'acme'}}],
+        [{'type': 'function', 'function': {'name': 'issue_refund', 'description': 'Refund payment'}}],
+    )
+    assert [d['name'] for d in defs] == ['issue_refund', 'lookup_invoice']
+
+
+def test_diagnose_trace_contract_catches_all_2027_agent_lens_violations():
+    import json as _json
+    from forge_workshop_kit.traces import diagnose_trace_contract
+
+    assert diagnose_trace_contract([])['verdict'] == 'no_spans'
+
+    broken_spans = [
+        {
+            'operation_name': 'turn',
+            'agent_name': 'researcher',
+            'agent_version': '',
+            'output_messages': [],
+            'tool_definitions': _json.dumps([{'type': 'function', 'function': {'name': 'lookup'}}]),
+        },
+        {
+            'operation_name': 'chat',
+            'agent_name': '',
+            'agent_version': '',
+            'request_model': '',
+            'provider_name': '',
+        },
+    ]
+    report = diagnose_trace_contract(broken_spans)
+    assert report['verdict'] == 'failing'
+    codes = {issue['code'] for issue in report['issues']}
+    assert {
+        'placeholder_agent_name',
+        'missing_agent_version',
+        'turn_missing_output_messages',
+        'child_missing_agent_attribution',
+        'tool_definitions_missing_top_level_name',
+        'llm_missing_token_usage',
+        'missing_provider_or_model',
+    } <= codes
+
+    clean_spans = [
+        {
+            'operation_name': 'turn',
+            'agent_name': 'pending-ops-employee',
+            'agent_version': 'v1-baseline',
+            'provider_name': 'wandb',
+            'request_model': 'zai-org/GLM-5.3-Flash',
+            'output_messages': [{'role': 'assistant', 'content': 'Issued refund.'}],
+            'tool_definitions': _json.dumps([{'type': 'function', 'name': 'lookup_invoice'}]),
+        },
+        {
+            'operation_name': 'chat',
+            'agent_name': 'pending-ops-employee',
+            'agent_version': 'v1-baseline',
+            'provider_name': 'wandb',
+            'request_model': 'zai-org/GLM-5.3-Flash',
+            'input_tokens': 120,
+            'output_tokens': 45,
+        },
+        {
+            'operation_name': 'execute_tool',
+            'agent_name': 'pending-ops-employee',
+            'agent_version': 'v1-baseline',
+        },
+    ]
+    clean = diagnose_trace_contract(clean_spans)
+    assert clean['verdict'] == 'clean'
+    assert clean['failing_rule_counts'] == {'must': 0, 'should': 0}
+

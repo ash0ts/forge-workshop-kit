@@ -35,6 +35,17 @@ When splitting a batch into smaller teaching steps, keep each execution's existi
 
 ARIA stop placement, evidence allowlists, recorded investigations, and citation notes have their own [contract](aria-investigations.md). Use that contract when adding or revising an investigation; do not copy its access and billing instructions into each runbook.
 
+## Pair flagship workshops with 55-minute mini editions
+
+A domain package under `src/forge_workshop_kit/<domain>/` can back both a full multi-hour workshop (`notebooks/<slug>.py`, 8 steps with editable participant exercises and `0`-token local checks) and a condensed 55-minute live walkthrough (`notebooks/<slug>_mini.py`, 5 steps pre-wired for live pacing plus 35 minutes of Q&A).
+
+- **Anchor evaluations on three concrete generations (`v0` -> `v1` -> `v2`):** Include a fast or naive failing baseline (`v0`) that makes the domain failure visible, a capable high-cost or high-latency teacher/reference (`v1`), and the repaired or distilled candidate (`v2`). Two-arm comparisons where both `v1` and `v2` score `100%` on quality obscure why naive heuristics fail.
+- **Pair input observations with structural failure views:** When a lesson enforces latency, safety, privacy, or physical limits, render the raw observation (including any privacy redaction window) alongside a structural view of the constraint boundary before showing summary charts.
+- **Guard reactive UI controls and Slidev headings:**
+  - When passing an options dictionary (`{display_label: mapped_value}`) to `mo.ui.dropdown`, Marimo validates `value=` against the **dictionary key (`display_label`)**, not `mapped_value`. Always follow `marimo check` with a headless `marimo run` render check so initial state mismatches fail before rehearsal or video capture.
+  - In Slidev decks with `mdc: true`, unquoted colon-prefixed tokens (`:v0`, `:v1`, `:vN`) in Markdown headings or prose are parsed as empty inline Vue components, stripping text and breaking `slide-map.json` heading checks. Wrap version aliases in backticks or `<code>` tags, keep `<pre>` code lines under ~74 characters on `1280x720` slides, and mark exercise jump links with `class="answer-link"`.
+  - Before recording a live walkthrough against a pre-warmed `.workshop/` directory, flush `publish_stages` once before resetting `step` and `completed` state so interactive button clicks do not block on first-run artifact uploads.
+
 ## Rehearse the authored notebook
 
 List the current action IDs without running them:
@@ -73,4 +84,4 @@ Worked answers are useful for a technical check, but cannot establish participan
 
 ## Use product documentation at the boundary
 
-Use [setup](setup.md) for participant access and recovery, [evaluation publication](evaluations.md) for comparison backends, and [maintenance](maintenance.md) for builds and destination-checked publication. The optional [official W&B skills](https://github.com/wandb/skills) can help with product-specific work; check their dependencies against the kit's lockfile before using their helpers.
+Use [setup](setup.md) for participant access and recovery, [evaluation publication](evaluations.md) for comparison backends, [platform interoperability](platform-interoperability.md) for scored quest exports and Evaluation Studio integration, and [maintenance](maintenance.md) for builds and destination-checked publication. The optional [official W&B skills](https://github.com/wandb/skills) can help with product-specific work; check their dependencies against the kit's lockfile before using their helpers.

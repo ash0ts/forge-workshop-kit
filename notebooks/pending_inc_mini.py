@@ -132,7 +132,7 @@ def _():
     )
     from forge_workshop_kit.publication import publish_comparison, publish_report
     from forge_workshop_kit.session import digest, safe_name
-    from forge_workshop_kit.traces import event, export_trace
+    from forge_workshop_kit.traces import diagnose_trace_contract, event, export_trace
 
     MINI_STEPS = (
         ("setup", "Connect and inspect"),
@@ -363,7 +363,7 @@ def _():
             column_widths={"Conversation": 120},
             label="Execution comparison",
         )
-    return (CASES, DEFAULT_CONCLUSION, DEFAULT_MANUAL_SKILL, DEFAULT_RUBRIC, Harness, MINI_STEPS, Path, WorkshopSession, aria, asdict, batched_checkpoints, contextmanager, copy, digest, editor_decision, ensure_preseeded_drafts, ensure_project_and_connect, event, export_trace, get_display, get_guide_view, get_state, get_step, guide_controls, harness_diff, json, judge_explanation, mo, move_mini, os, pending_visuals, platform, publish_comparison, publish_report, recovery, reflect_execution, refresh_mini, render_runs_table, restore_mini_state, run_employee, safe_evidence_links, safe_name, set_display, set_guide_view, set_state, set_step, setup, table_safe_comparison_rows, teaching, technical_guides, time, try_initial_restore, ui, wandb,)
+    return (CASES, DEFAULT_CONCLUSION, DEFAULT_MANUAL_SKILL, DEFAULT_RUBRIC, Harness, MINI_STEPS, Path, WorkshopSession, aria, asdict, batched_checkpoints, contextmanager, copy, diagnose_trace_contract, digest, editor_decision, ensure_preseeded_drafts, ensure_project_and_connect, event, export_trace, get_display, get_guide_view, get_state, get_step, guide_controls, harness_diff, json, judge_explanation, mo, move_mini, os, pending_visuals, platform, publish_comparison, publish_report, recovery, reflect_execution, refresh_mini, render_runs_table, restore_mini_state, run_employee, safe_evidence_links, safe_name, set_display, set_guide_view, set_state, set_step, setup, table_safe_comparison_rows, teaching, technical_guides, time, try_initial_restore, ui, wandb,)
 
 
 # workshop-cell: pending_inc_mini/navigation
@@ -469,6 +469,7 @@ def _(get_step, mo, preview_account, setup, teaching, ui):
         stop=1000.0,
         label="Inference budget cap in USD (notebook compute is separate)",
     )
+    mini_enable_ces = ui.ces_addon_checkbox(mo)
     connect_btn = mo.ui.run_button(
         label="Connect project and send Agent Lens health trace (~3s)",
         full_width=True,
@@ -490,20 +491,22 @@ def _(get_step, mo, preview_account, setup, teaching, ui):
             if _ctx["hosted"] and _ctx["detected"]
             else project_input,
             allowance_input,
+            mini_enable_ces,
             connect_btn,
         ]
     )
-    return (allowance_input, connect_btn, project_input,)
+    return (allowance_input, connect_btn, mini_enable_ces, project_input,)
 
 
 # workshop-cell: pending_inc_mini/action/connect_btn
 @app.cell
-def _(allowance_input, connect_btn, ensure_preseeded_drafts, ensure_project_and_connect, event, export_trace, mo, platform, project_input, refresh_mini, set_display, teaching, time):
+def _(allowance_input, connect_btn, diagnose_trace_contract, ensure_preseeded_drafts, ensure_project_and_connect, event, export_trace, mini_enable_ces, mo, platform, project_input, refresh_mini, set_display, setup, teaching, time):
     mo.stop(not connect_btn.value)
     _t0 = time.perf_counter()
     try:
         with mo.status.spinner(title="Connecting to Forge and verifying Agent Lens trace..."):
             _s, _access = ensure_project_and_connect(project_input.value, budget_usd=allowance_input.value)
+            setup.sync_ces_preference(_s, mini_enable_ces.value)
             ensure_preseeded_drafts(_s)
             _inst_code = _s.get_draft("pending/instrumentation", teaching.STARTERS["instrumentation"])
             _writers = teaching.compile_code(_inst_code)
@@ -530,6 +533,21 @@ def _(allowance_input, connect_btn, ensure_preseeded_drafts, ensure_project_and_
                 model_writer=_writers["my_model_span"],
             )
             _s.checkpoint("setup", evidence={"Setup Agent Lens trace": _trace["url"]}, publish=False)
+            _doctor = diagnose_trace_contract([
+                {
+                    "operation_name": "turn",
+                    "agent_name": _trace.get("agent_name", "pending-ops-employee"),
+                    "agent_version": _trace.get("agent_version", "v1-baseline"),
+                    "provider_name": "forge-workshop-runtime",
+                    "request_model": "deterministic-tool-harness",
+                    "output_messages": [{"role": "assistant", "content": "Setup check verified."}],
+                },
+                {
+                    "operation_name": "execute_tool",
+                    "agent_name": _trace.get("agent_name", "pending-ops-employee"),
+                    "agent_version": _trace.get("agent_version", "v1-baseline"),
+                },
+            ])
             refresh_mini(_s)
             _dt = round(time.perf_counter() - _t0, 2)
             set_display(
@@ -540,6 +558,7 @@ def _(allowance_input, connect_btn, ensure_preseeded_drafts, ensure_project_and_
                         "Write access": _access.get("write_access"),
                         "Bootstrapped new project": _access.get("project_created", False),
                         "Agent Lens verified": _trace.get("verified", False),
+                        "Trace contract check": _doctor["verdict"],
                         "Elapsed": f"{_dt}s",
                         "trace_url": _trace.get("url", ""),
                     },
@@ -617,6 +636,10 @@ def _(Harness, get_state, get_step, mo, move_mini, recovery, teaching, ui):
             ),
             mo.accordion(
                 {
+                    "Read-only Spotlight · Agent-First Instrumentation & Harness Contract": mo.md(
+                        f"**{teaching.CODE_SPOTLIGHTS['agent_seo'][0]}** — {teaching.CODE_SPOTLIGHTS['agent_seo'][1]}\n\n"
+                        f"**{teaching.CODE_SPOTLIGHTS['harness'][0]}** — {teaching.CODE_SPOTLIGHTS['harness'][1]}"
+                    ),
                     "Inspect or edit tool and handoff Python (pre-filled for 55-minute pacing)": mo.vstack(
                         [
                             tool_code_editor,
@@ -1366,11 +1389,19 @@ def _(get_display, get_state, get_step, mo, pending_visuals, render_runs_table, 
             for row in teaching.summary_rows(_runs, _lbl)
         ]
         _rep_url = _fin_disp.get("report_url") or _st.get("report", {}).get("url", "")
+        _eff = teaching.efficiency_summary(_fin["runs"], _st.get("session"))
         _scorecard = {
             _lbl: f"{sum(1 for r in _runs if r['scores']['task_success'])}/{len(_runs)} state · "
-            f"{sum(1 for r in _runs if r.get('explanation_judgment', {}).get('grounded'))}/{len(_runs)} grounded"
+            f"{sum(1 for r in _runs if r.get('explanation_judgment', {}).get('grounded'))}/{len(_runs)} grounded · "
+            f"{_eff['versions'][_lbl]['tool_calls_per_case']} tools/case"
+            + (
+                f" · {_eff['versions'][_lbl]['tokens_per_passed_case']} tok/pass"
+                if _eff["versions"][_lbl]["tokens_per_passed_case"] is not None
+                else ""
+            )
             for _lbl, _runs in _fin["runs"].items()
         }
+        _scorecard["Efficiency verdict"] = _eff["verdict"]
         _final_links = {}
         if _rep_url:
             _final_links["Open Forge Report"] = _rep_url

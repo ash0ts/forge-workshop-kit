@@ -350,3 +350,37 @@ def test_review_checkpoint_does_not_complete_monitoring(tmp_path):
         stage.record({'rows': [{'prediction': None, 'human_label': False, 'status': 'unavailable'}]})
     assert airline_teaching.monitor_complete(session)
     assert 'monitor' in airline_teaching.completed_steps(session)
+
+
+def test_server_side_triage_summary_pairs_span_stats_with_seeded_or_live_insights(tmp_path):
+    from forge_workshop_kit import airline_regression
+
+    session = WorkshopSession('user/project', 'airline-monitoring', state_dir=tmp_path)
+
+    class FakeClient:
+        def __init__(self, proj, live_clusters=False):
+            self.proj = proj
+            self.live_clusters = live_clusters
+            self.closed = False
+
+        def span_stats(self, agent_name=None):
+            return {'total_spans': 24, 'agent_name': agent_name, 'p95_latency_ms': 1420}
+
+        def insights_status(self):
+            return {'status': 'completed' if self.live_clusters else 'insufficient_turns'}
+
+        def insights_breakdowns(self, kind='failure'):
+            return {'categories': [{'category': 'live_cluster', 'turn_count': 12}]} if self.live_clusters else {'categories': []}
+
+        def close(self):
+            self.closed = True
+
+    seeded = airline_regression.server_side_triage_summary(session, client_factory=lambda p: FakeClient(p, False))
+    assert seeded['insights_source'] == 'reference_seed_preview'
+    assert len(seeded['clusters']) == 3
+    assert seeded['server_span_stats']['stats']['total_spans'] == 24
+
+    live = airline_regression.server_side_triage_summary(session, client_factory=lambda p: FakeClient(p, True))
+    assert live['insights_source'] == 'live_pulse_insights'
+    assert live['clusters']['categories'][0]['category'] == 'live_cluster'
+

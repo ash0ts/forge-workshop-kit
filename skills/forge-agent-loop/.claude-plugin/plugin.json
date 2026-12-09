@@ -1,0 +1,12 @@
+{
+  "name": "forge-agent-loop",
+  "version": "0.13.0",
+  "description": "CoreWeave Forge & W&B agentic plugin bundling the forge-agent-loop skill (Agent Lens spans, server-side Compute Compass explorers, shared Project Context backlogs, Distillation, EvalTables/CES) with the hosted W&B MCP server.",
+  "author": {
+    "name": "CoreWeave Forge Workshop Kit"
+  },
+  "skills": [
+    "../SKILL.md"
+  ],
+  "mcpServers": "../mcp.json"
+}

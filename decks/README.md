@@ -12,6 +12,7 @@ A single-deck source download contains only its selected workshop. Use that dire
 | `inspection` | Visual inspection | [Inspection workshop](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/inspection/README.md) |
 | `transit` | Transit software factory | [Transit workshop](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/transit/README.md) |
 | `airline_monitoring` | Airline monitoring | [Airline workshop](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/airline_monitoring/README.md) |
+| `robotics` | Robotics workcell | [Robotics workshop](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/robotics/README.md) |
 
 ### Mini workshop decks (90-minute live format)
 
@@ -20,6 +21,8 @@ Mini workshop decks are compiled declaratively from their parent storyboard via 
 | Deck directory | Published route | Companion notebook and run guide |
 |---|---|---|
 | `pending_mini` | `mini/pending/` | [Pending, Inc. 55-minute mini deck](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/pending_mini/README.md) · [`notebooks/pending_inc_mini.py`](../notebooks/pending_inc_mini.py) · [`docs/run-pending-mini.md`](../docs/run-pending-mini.md) |
+| `bio_triage_mini` | `mini/bio-triage/` | [Bio Lead Triage 55-minute mini deck](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/bio_triage_mini/README.md) · [`notebooks/bio_triage_mini.py`](../notebooks/bio_triage_mini.py) · [`docs/run-bio-triage-mini.md`](../docs/run-bio-triage-mini.md) |
+| `robotics_rollout_mini` | `mini/robotics-rollout/` | [Robotics Workcell 55-minute mini deck](https://github.com/ash0ts/forge-workshop-kit/blob/main/decks/robotics_rollout_mini/README.md) · [`notebooks/robotics_rollout_mini.py`](../notebooks/robotics_rollout_mini.py) · [`docs/run-robotics-rollout-mini.md`](../docs/run-robotics-rollout-mini.md) |
 
 ## Preview a deck
 

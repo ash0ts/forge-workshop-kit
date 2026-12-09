@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robotics Workcell / Investigate this result</title><style>
+:root { color-scheme:light dark; --paper:#f7f3e8; --ink:#142c32; --accent:#136b70; --line:#bec9c4; }
+@media(prefers-color-scheme:dark) { :root { --paper:#152528; --ink:#ecede3; --accent:#8cdbce; --line:#526968; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.55 system-ui,sans-serif; }
+main { max-width:1080px; margin:auto; padding:32px 28px; }
+h1 { font-size:clamp(1.8rem,4vw,3rem); line-height:1.14; margin:.5em 0; }
+h2 { font-size:1.35rem; margin-top:1.6em; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+a:focus-visible,summary:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+.notice { padding:16px 20px; border-left:5px solid var(--accent); }
+table { width:100%; border-collapse:collapse; table-layout:fixed; }
+th,td { padding:12px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:anywhere; }
+th:first-child,td:first-child { width:35%; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.6 ui-monospace,monospace; padding:18px; border:1px solid var(--line); border-radius:8px; }
+.response { white-space:pre-wrap; overflow-wrap:anywhere; padding:20px; border:1px solid var(--line); }
+img { display:block; max-width:100%; height:auto; }
+.capture-frame { position:relative; }
+.capture-box { position:absolute; border:2px solid #ffcf66; pointer-events:none; }
+.capture-box b { position:absolute; top:-1.2em; left:-2px; padding:0 6px; color:#142c32; background:#ffcf66; font:700 13px/1.4 system-ui,sans-serif; }
+small { opacity:.8; }
+@media(max-width:600px) { main { padding:20px 16px; } th,td { padding:8px 5px; font-size:15px; } }
+</style></head><body><main><h1>Robotics Workcell / Investigate this result</h1><p class="notice"><strong>Recorded instructor investigation.</strong> These are saved instructor records, not the outcome of an unexecuted participant edit.</p><p>Recorded calibration summary excerpt and public Weave trace reference; no heldout_shift records included.</p><p><a href="https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces">Open the actual ARIA conversation</a> · <a href="investigate-source-records.html">Check the supplied source values offline</a></p><h2>Exact submitted prompt</h2><pre>I am preparing an instructor-recorded robotics workcell investigation. My interpretation: v0-open-loop fits 20 Hz (0.2 ms) but fails 5/6 picks on collisions and glass crush; v1-vlm-planner reaches 100% safe placement via sandbox simulation but takes several seconds per pick.
+Use only these calibration records. Do not inspect heldout_shift evaluation results or other project records.
+Check this interpretation against the exact saved records and excerpts below. Identify one supporting observation and cite the record and field. Separate observations from possible causes; state missing evidence. Analysis only.
+Records: [{&quot;stage_id&quot;:&quot;robotics-cal-v1-06&quot;,&quot;stage_name&quot;:&quot;robotics/v1-vlm-planner/cell-cal-06&quot;,&quot;trace_url&quot;:&quot;https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces&quot;}]
+Saved evidence excerpts: {&quot;v0_summary&quot;:{&quot;version&quot;:&quot;v0-open-loop&quot;,&quot;episodes&quot;:6,&quot;safe_task_success_rate&quot;:0.1667,&quot;zero_collision_rate&quot;:0.1667,&quot;within_20hz_budget_rate&quot;:1.0,&quot;avg_latency_ms&quot;:0.21},&quot;v1_summary&quot;:{&quot;version&quot;:&quot;v1-vlm-planner&quot;,&quot;episodes&quot;:6,&quot;safe_task_success_rate&quot;:1.0,&quot;zero_collision_rate&quot;:1.0,&quot;within_20hz_budget_rate&quot;:0.0,&quot;avg_latency_ms&quot;:8415.4,&quot;avg_tokens_per_episode&quot;:1632.0}}
+Give a concise response with one checked claim, one limitation, and one bounded next test. Keep the response under 200 words.</pre><h2>Actual ARIA response</h2><div class="response">Checking only the supplied calibration records without modifying code or inspecting held-out shift episodes:
+
+- **Checked claim — supported:** Your `v0_summary` records `safe_task_success_rate=0.1667` (`1/6`) at `avg_latency_ms=0.21` (`within_20hz_budget_rate=1.0`), while `v1_summary` records `safe_task_success_rate=1.0` (`6/6`) and `zero_collision_rate=1.0` at `avg_latency_ms=8415.4` (`within_20hz_budget_rate=0.0`). That confirms `v1-vlm-planner` resolves all calibration collisions and crushes but exceeds the 50 ms (20 Hz) control tick by ~168x.
+
+- **Limitation:** Calibration comprises 6 deterministic episodes; 100% calibration success does not establish generalization to unseen part geometries or noisy human teleoperation demonstrations.
+
+- **Bounded next test:** Filter any unsafe operator collisions out of the disjoint 12-episode `teleop_distill` pool using `simulate_recovery_rollout`, fit `v2-distilled-controller`, and verify both `zero_collision_rate == 1.0` and `avg_latency_ms &lt;= 50.0` before unsealing `heldout_shift`.</div><h2>Instructor citation check</h2><p><strong>supported:</strong> v1-vlm-planner reaches 100% calibration safety but misses the 50 ms (20 Hz) station budget at 8,415.4 ms.</p><p>v1_summary records safe_task_success_rate=1.0, zero_collision_rate=1.0, avg_latency_ms=8415.4, and within_20hz_budget_rate=0.0 across the 6 calibration episodes.</p><p><a href="https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces">Open the checked record in Forge</a></p></main></body></html>

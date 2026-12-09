@@ -1,0 +1,8 @@
+{
+  "workshop": "bio_triage_mini",
+  "parent_workshop": "routing",
+  "short_url": "https://utm.io/uuH98",
+  "destination": "https://ash0ts.github.io/forge-workshop-kit/packet/start/mini-bio-triage.html",
+  "closing_key": "workshop-take-home",
+  "qr_asset": "public/images/workshop-qr.svg"
+}

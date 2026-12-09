@@ -1,0 +1,133 @@
+{
+  "pages": 24,
+  "slides": 24,
+  "page_map": [
+    {
+      "page": 0,
+      "slide": 1,
+      "click": 0
+    },
+    {
+      "page": 1,
+      "slide": 2,
+      "click": 0
+    },
+    {
+      "page": 2,
+      "slide": 3,
+      "click": 0
+    },
+    {
+      "page": 3,
+      "slide": 4,
+      "click": 0
+    },
+    {
+      "page": 4,
+      "slide": 5,
+      "click": 0
+    },
+    {
+      "page": 5,
+      "slide": 6,
+      "click": 0
+    },
+    {
+      "page": 6,
+      "slide": 7,
+      "click": 0
+    },
+    {
+      "page": 7,
+      "slide": 8,
+      "click": 0
+    },
+    {
+      "page": 8,
+      "slide": 9,
+      "click": 0
+    },
+    {
+      "page": 9,
+      "slide": 10,
+      "click": 0
+    },
+    {
+      "page": 10,
+      "slide": 11,
+      "click": 0
+    },
+    {
+      "page": 11,
+      "slide": 12,
+      "click": 0
+    },
+    {
+      "page": 12,
+      "slide": 13,
+      "click": 0
+    },
+    {
+      "page": 13,
+      "slide": 14,
+      "click": 0
+    },
+    {
+      "page": 14,
+      "slide": 15,
+      "click": 0
+    },
+    {
+      "page": 15,
+      "slide": 16,
+      "click": 0
+    },
+    {
+      "page": 16,
+      "slide": 17,
+      "click": 0
+    },
+    {
+      "page": 17,
+      "slide": 18,
+      "click": 0
+    },
+    {
+      "page": 18,
+      "slide": 19,
+      "click": 0
+    },
+    {
+      "page": 19,
+      "slide": 20,
+      "click": 0
+    },
+    {
+      "page": 20,
+      "slide": 21,
+      "click": 0
+    },
+    {
+      "page": 21,
+      "slide": 22,
+      "click": 0
+    },
+    {
+      "page": 22,
+      "slide": 23,
+      "click": 0
+    },
+    {
+      "page": 23,
+      "slide": 24,
+      "click": 0
+    }
+  ],
+  "empty_pages": 0,
+  "all_pages_rendered": true,
+  "technical_guide_pages": [],
+  "workshop_scene_pages": [],
+  "converted_links": 10,
+  "source_sha256": "f21119e901d67c7fdf6aeeb6b9faa5070d13e6cb1c829df154a2b1c389990b88",
+  "pdf_sha256": "cc812afd4cb6b8b90b55ebee287f787a07ea6f732a3f26685a8359fb64ca7dcc"
+}

@@ -1,0 +1,152 @@
+{
+  "source_sha256": "bc19e713fdd02f270e8151286432a9f747a4fa93ecbbd70cbc35a6d8890ec430",
+  "preflight_only": false,
+  "slides_checked": 15,
+  "expected_slides": 15,
+  "titles": [
+    {
+      "number": 1,
+      "key": "opening",
+      "title": "Steer parallel alpha agents without leaking a future bar."
+    },
+    {
+      "number": 2,
+      "key": "agent-loop",
+      "title": "Five steps from embargoed features to a verified out-of-sample student"
+    },
+    {
+      "number": 3,
+      "key": "step1-hygiene",
+      "title": "Step 1 · Connect your Forge project and enforce desk-boundary hygiene"
+    },
+    {
+      "number": 4,
+      "key": "lookahead-trap",
+      "title": "Why naive research agents hallucinate 3.0+ Sharpe ratios"
+    },
+    {
+      "number": 5,
+      "key": "project-context-backlog",
+      "title": "Shared Project Context stops parallel agents from repeating dead ends"
+    },
+    {
+      "number": 6,
+      "key": "step2-embargo-fleet",
+      "title": "Step 2 · Check your embargo gate and run the parallel Frontier Fleet"
+    },
+    {
+      "number": 7,
+      "key": "server-rollups",
+      "title": "Vibecoded explorers belong on server-side rollups, not raw tick dumps"
+    },
+    {
+      "number": 8,
+      "key": "turnover-drag",
+      "title": "Gross alpha hides turnover drag during liquidity squeezes"
+    },
+    {
+      "number": 9,
+      "key": "step3-compass",
+      "title": "Step 3 · Render the Server-Side Regime & Compute Compass explorer"
+    },
+    {
+      "number": 10,
+      "key": "inventory-anchor",
+      "title": "Anchor toward existing inventory when spreads widen"
+    },
+    {
+      "number": 11,
+      "key": "partition-hygiene",
+      "title": "Strict partition hygiene keeps the 6 stress windows sealed"
+    },
+    {
+      "number": 12,
+      "key": "step4-distill",
+      "title": "Step 4 · Fit v2-embargoed-net-ridge and update Project Context"
+    },
+    {
+      "number": 13,
+      "key": "registry-gates",
+      "title": "Three release gates before promoting a signal to W&B Registry"
+    },
+    {
+      "number": 14,
+      "key": "step5-final",
+      "title": "Step 5 · Unseal OOS stress windows, publish EvalTables & promote to Registry"
+    },
+    {
+      "number": 15,
+      "key": "workshop-take-home",
+      "title": "Bring the autoresearch loop into your own repo"
+    }
+  ],
+  "click_states": [
+    {
+      "slide": 1,
+      "click": 0
+    },
+    {
+      "slide": 2,
+      "click": 0
+    },
+    {
+      "slide": 3,
+      "click": 0
+    },
+    {
+      "slide": 4,
+      "click": 0
+    },
+    {
+      "slide": 5,
+      "click": 0
+    },
+    {
+      "slide": 6,
+      "click": 0
+    },
+    {
+      "slide": 7,
+      "click": 0
+    },
+    {
+      "slide": 8,
+      "click": 0
+    },
+    {
+      "slide": 9,
+      "click": 0
+    },
+    {
+      "slide": 10,
+      "click": 0
+    },
+    {
+      "slide": 11,
+      "click": 0
+    },
+    {
+      "slide": 12,
+      "click": 0
+    },
+    {
+      "slide": 13,
+      "click": 0
+    },
+    {
+      "slide": 14,
+      "click": 0
+    },
+    {
+      "slide": 15,
+      "click": 0
+    }
+  ],
+  "issues": [],
+  "console_errors": [],
+  "failed_responses": [],
+  "answers": [],
+  "routes_checked": 63,
+  "recording_links_checked": 0,
+  "presenter_notes": true
+}

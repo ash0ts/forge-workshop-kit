@@ -1,0 +1,249 @@
+{
+  "source_sha256": "f21119e901d67c7fdf6aeeb6b9faa5070d13e6cb1c829df154a2b1c389990b88",
+  "preflight_only": false,
+  "slides_checked": 24,
+  "expected_slides": 24,
+  "titles": [
+    {
+      "number": 1,
+      "key": "opening",
+      "title": "Recover stalled robot picks and distill a 20 Hz edge policy"
+    },
+    {
+      "number": 2,
+      "key": "three-generations",
+      "title": "Three controller generations on the exact same 24 episodes"
+    },
+    {
+      "number": 3,
+      "key": "splits",
+      "title": "Keep calibration, teleop distillation, and unseen shift hardware separate"
+    },
+    {
+      "number": 4,
+      "key": "step1-setup",
+      "title": "Step 1 · Inspect the wrist camera and isolate the 20 Hz verifier"
+    },
+    {
+      "number": 5,
+      "key": "step2-baseline",
+      "title": "Step 2 · Measure the fast v0-open-loop baseline"
+    },
+    {
+      "number": 6,
+      "key": "endpoint-trap",
+      "title": "Why final tray-slot error alone lets unsafe policies pass"
+    },
+    {
+      "number": 7,
+      "key": "exercise-safety",
+      "title": "Step 3 · Implement my_safety_envelope_check"
+    },
+    {
+      "number": 8,
+      "key": "sim-in-loop",
+      "title": "Let the VLM test waypoints in simulation before moving the arm"
+    },
+    {
+      "number": 9,
+      "key": "exercise-dispatch",
+      "title": "Step 4 · Wire my_planner_dispatch and run v1-vlm-planner"
+    },
+    {
+      "number": 10,
+      "key": "break",
+      "title": "Take a 10-minute break"
+    },
+    {
+      "number": 11,
+      "key": "step5-explore",
+      "title": "Step 5 · Query 1.3 KB server rollups and inspect the 20 Hz wall"
+    },
+    {
+      "number": 12,
+      "key": "aria-investigate",
+      "title": "Investigate calibration safety vs latency"
+    },
+    {
+      "number": 13,
+      "key": "aria-investigate-response",
+      "title": "Read one claim in the recorded response"
+    },
+    {
+      "number": 14,
+      "key": "aria-investigate-verify",
+      "title": "Open the source and check that claim"
+    },
+    {
+      "number": 15,
+      "key": "exercise-curate",
+      "title": "Step 6 · Filter rushed operator crashes out of so101_leader demos"
+    },
+    {
+      "number": 16,
+      "key": "step7-distill",
+      "title": "Step 7 · Distill v2-distilled-controller (<1 ms @ 20 Hz)"
+    },
+    {
+      "number": 17,
+      "key": "step8-release",
+      "title": "Step 8 · Run the 3-way unseen shift gate, ARIA check & Registry promotion"
+    },
+    {
+      "number": 18,
+      "key": "aria-conclusion",
+      "title": "Check our shift release conclusion"
+    },
+    {
+      "number": 19,
+      "key": "aria-conclusion-response",
+      "title": "Read one claim in the recorded response"
+    },
+    {
+      "number": 20,
+      "key": "aria-conclusion-verify",
+      "title": "Open the source and check that claim"
+    },
+    {
+      "number": 21,
+      "key": "workshop-take-home",
+      "title": "Take this 3-stage Physical AI loop back to your robot cell"
+    },
+    {
+      "number": 22,
+      "key": "safety-answer",
+      "title": "Worked answer: my_safety_envelope_check"
+    },
+    {
+      "number": 23,
+      "key": "dispatch-answer",
+      "title": "Worked answer: my_planner_dispatch"
+    },
+    {
+      "number": 24,
+      "key": "curate-answer",
+      "title": "Worked answer: my_curate_teleop_demos"
+    }
+  ],
+  "click_states": [
+    {
+      "slide": 1,
+      "click": 0
+    },
+    {
+      "slide": 2,
+      "click": 0
+    },
+    {
+      "slide": 3,
+      "click": 0
+    },
+    {
+      "slide": 4,
+      "click": 0
+    },
+    {
+      "slide": 5,
+      "click": 0
+    },
+    {
+      "slide": 6,
+      "click": 0
+    },
+    {
+      "slide": 7,
+      "click": 0
+    },
+    {
+      "slide": 8,
+      "click": 0
+    },
+    {
+      "slide": 9,
+      "click": 0
+    },
+    {
+      "slide": 10,
+      "click": 0
+    },
+    {
+      "slide": 11,
+      "click": 0
+    },
+    {
+      "slide": 12,
+      "click": 0
+    },
+    {
+      "slide": 13,
+      "click": 0
+    },
+    {
+      "slide": 14,
+      "click": 0
+    },
+    {
+      "slide": 15,
+      "click": 0
+    },
+    {
+      "slide": 16,
+      "click": 0
+    },
+    {
+      "slide": 17,
+      "click": 0
+    },
+    {
+      "slide": 18,
+      "click": 0
+    },
+    {
+      "slide": 19,
+      "click": 0
+    },
+    {
+      "slide": 20,
+      "click": 0
+    },
+    {
+      "slide": 21,
+      "click": 0
+    },
+    {
+      "slide": 22,
+      "click": 0
+    },
+    {
+      "slide": 23,
+      "click": 0
+    },
+    {
+      "slide": 24,
+      "click": 0
+    }
+  ],
+  "issues": [],
+  "console_errors": [],
+  "failed_responses": [],
+  "answers": [
+    {
+      "slide": 7,
+      "destination": "/forge-workshop-kit/robotics/22",
+      "keyboardReturn": true
+    },
+    {
+      "slide": 9,
+      "destination": "/forge-workshop-kit/robotics/23",
+      "keyboardReturn": true
+    },
+    {
+      "slide": 15,
+      "destination": "/forge-workshop-kit/robotics/24",
+      "keyboardReturn": true
+    }
+  ],
+  "routes_checked": 99,
+  "recording_links_checked": 4,
+  "presenter_notes": true
+}

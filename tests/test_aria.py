@@ -228,6 +228,7 @@ def test_one_edited_prompt_supplies_the_saved_interpretation():
     ('visual-inspection', ('compare/whole', 'evaluate')),
     ('transit-factory', ('factory/integration/team', 'factory/evaluate/team')),
     ('airline-monitoring', ('airline/baseline/discovery-1', 'airline/subsequent-agreement')),
+    ('robotics-workcell', ('robotics/v1-vlm-planner/cell-cal-01', 'robotics/final/shift-comparison')),
 ])
 @pytest.mark.parametrize('mode', ['live', 'recorded'])
 def test_all_twelve_stops_save_locally_without_execution_or_publication(tmp_path, monkeypatch, workshop, names, mode):

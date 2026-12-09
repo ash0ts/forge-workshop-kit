@@ -302,6 +302,7 @@ def execute_conversation(session, case, *, label='baseline', itinerary_builder=N
                 'policy': POLICY, 'scenario_origin': 'tau-bench teaching adaptation', 'stage_id': stage.id,
                 'turns': [t for t in turns if t['event_ids'] or t['request_ids']],
                 'trace_context': {'agent_name': 'airline-' + session.workspace_id,
+                    'agent_version': label,
                     'conversation_name': f'Airline / {label} / {case["id"]}',
                     'attributes': {'airline.version': label, 'airline.partition': case['partition'], 'airline.case_id': case['id']}}}
             run['scores'] = score_booking(case, run)
@@ -323,6 +324,7 @@ def execute_conversation(session, case, *, label='baseline', itinerary_builder=N
         try:
             trace = export_trace(session, stage.id, case['mission'], stage.result['events'], requests,
                 tool_writer=tool_writer, model_writer=model_writer, agent_name='airline-' + session.workspace_id,
+                agent_version=label,
                 conversation_name=f'Airline / {label} / {case["id"]}', turns=stage.result['turns'],
                 attributes={'airline.version': label, 'airline.partition': case['partition'], 'airline.case_id': case['id']})
         except Exception as exc:
