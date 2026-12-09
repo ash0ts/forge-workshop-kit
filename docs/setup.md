@@ -59,9 +59,14 @@ Choose the extra and notebook below. Replace the `pending` value after `--extra`
 | Inspection | `inspection` | `notebooks/visual_inspection.py` |
 | Transit | none | `notebooks/transit_factory.py` |
 | Airline | none | `notebooks/airline_monitoring.py` |
+| Robotics | `routing` | `notebooks/robotics_workcell.py` |
+| Pending (Mini) | `pending` | `notebooks/pending_inc_mini.py` |
+| Bio Lead Triage (Mini) | `routing` | `notebooks/bio_triage_mini.py` |
+| Robotics Recovery (Mini) | `routing` | `notebooks/robotics_rollout_mini.py` |
+| Quant Signal Autoresearch (Mini) | `routing` | `notebooks/quant_alpha_mini.py` |
 | Starter / facilitator | none | `notebooks/starter.py` / `notebooks/facilitator.py` |
 
-Use Python 3.11–3.13. Enter your writable `entity/project` in the setup step, or set `WORKSHOP_PROJECT` before launching. Tools and training run in the notebook’s Python runtime. Inference and publication use your Forge credentials. The first command installs the shared dependencies plus only the selected workshop’s stack.
+Use Python 3.11–3.13. Enter your writable `entity/project` in the setup step, or set `WORKSHOP_PROJECT` before launching. By default, comparisons publish to Weave-backed native `EvalTables` (`WORKSHOP_ENABLE_CES=0`). To also publish comparisons to CoreWeave **Evaluation Studio (CES)** as an optional add-on, check the Evaluation Studio option on the notebook's Setup step or export `WORKSHOP_ENABLE_CES=1` before launching. Tools and training run in the notebook’s Python runtime. Inference and publication use your Forge credentials. The first command installs the shared dependencies plus only the selected workshop’s stack.
 
 Solar, Routing, and Inspection download checksum-verified teaching bundles through explicit controls. Their required training runs on CPU. Pending’s office simulator, Transit’s historical schedule subset, and Airline’s fictional bookings are included. None requires a live customer or transit service. The required Inspection path makes no model API requests; the other workshops use inference for their agent or judge exercises.
 

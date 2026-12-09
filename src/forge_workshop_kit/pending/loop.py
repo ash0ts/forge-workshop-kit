@@ -70,6 +70,17 @@ def instrumentation_sources(tool_writer, model_writer):
             (('tool_span.py',tool_writer),('model_span.py',model_writer)) if function is not None}
 
 
+def _pending_agent_version(label: str, harness: Harness) -> str:
+    lowered = (label or "").lower()
+    if "manual" in lowered:
+        tier = "v2-manual-skill"
+    elif "agent" in lowered or "round" in lowered or "probe" in lowered or "compose" in lowered:
+        tier = "v3-editor-agent"
+    else:
+        tier = "v1-baseline"
+    return f"{tier}-{harness.fingerprint[:8]}"
+
+
 def run_employee(session, case, harness, label, *, invoice_tool=lookup_invoice, max_steps=10,
                  dispatch=dispatch_tool, append=append_observation, tool_writer=None, model_writer=None, retry_failed=False):
     sources=runtime_sources(invoice_tool, dispatch, append)
@@ -113,6 +124,8 @@ def run_employee(session, case, harness, label, *, invoice_tool=lookup_invoice, 
                             if key.startswith(stage.id+'/') and r.get('ended_at')]
                         try:
                             export_trace(session,stage.id,case.mission,events,requests,
+                                agent_name='pending-ops-employee',
+                                agent_version=_pending_agent_version(label, harness),
                                 tool_writer=tool_writer,model_writer=model_writer)
                         except Exception:
                             pass  # The failed event is durable even when trace publication is down.
@@ -160,6 +173,8 @@ def run_employee(session, case, harness, label, *, invoice_tool=lookup_invoice, 
     requests=[r for k,r in session.read()['requests'].items() if (k==stage.id or k.startswith(stage.id+'/')) and r.get('ended_at')]
     try:
         trace=export_trace(session,stage.id,case.mission,stage.result['events'],requests,
+                           agent_name='pending-ops-employee',
+                           agent_version=_pending_agent_version(label, harness),
                            tool_writer=tool_writer,model_writer=model_writer)
     except Exception as error:
         trace={'status':'unavailable','error':str(error)}

@@ -1,0 +1,10 @@
+{
+  "name": "robotics-workcell-workshop-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --port 3067",
+    "build": "slidev build",
+    "export": "slidev export --output forge-workshop-robotics-workcell.pdf --with-clicks --wait 1500"
+  }
+}

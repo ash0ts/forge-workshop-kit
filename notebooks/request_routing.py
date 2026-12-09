@@ -123,7 +123,7 @@ def _():
     import joblib
     import marimo as mo
     from forge_workshop_kit import WorkshopSession, setup, ui, routing, routing_teaching as teaching
-    from forge_workshop_kit import aria, technical_guides
+    from forge_workshop_kit import aria, releases, technical_guides
     from forge_workshop_kit import routing_release as release_lab
     from forge_workshop_kit.review import save_review, reviewed_dataset
     from forge_workshop_kit.provider import validated_json, Provider
@@ -136,7 +136,7 @@ def _():
     get_step, set_step = mo.state("setup", allow_self_loops=True)
     get_output, set_output = mo.state({})
     get_revision, set_revision = mo.state(0)
-    return (Path, Provider, WorkshopSession, aria, digest, event, export_trace, get_context, get_output, get_revision, get_step, get_technical_guide_view, joblib, json, mo, publish_comparison, publish_report, release_lab, reviewed_dataset, routing, save_review, saved_trace_inputs, set_context, set_output, set_revision, set_step, set_technical_guide_view, setup, teaching, technical_guide_controls, technical_guides, time, ui, validated_json,)
+    return (Path, Provider, WorkshopSession, aria, digest, event, export_trace, get_context, get_output, get_revision, get_step, get_technical_guide_view, joblib, json, mo, publish_comparison, publish_report, release_lab, releases, reviewed_dataset, routing, save_review, saved_trace_inputs, set_context, set_output, set_revision, set_step, set_technical_guide_view, setup, teaching, technical_guide_controls, technical_guides, time, ui, validated_json,)
 
 
 # workshop-cell: request_routing/definitions/go_to
@@ -317,22 +317,24 @@ def _(get_step, mo, opening_reveal, opening_route, teaching):
 
 # workshop-cell: request_routing/controls/connect
 @app.cell(hide_code=True)
-def _(get_step, mo, setup):
+def _(get_step, mo, setup, ui):
     _context=setup.project_context()
     project_input=mo.ui.text(value=_context["project"],label="Your Forge project",disabled=_context["hosted"] and _context["detected"],full_width=True)
     allowance=mo.ui.number(value=8,start=.01,stop=1000,label="Inference allowance in USD; notebook CPU is separate")
+    routing_enable_ces=ui.ces_addon_checkbox(mo)
     connect=mo.ui.run_button(label="Connect and restore my work")
-    mo.vstack([project_input,allowance,connect,mo.md("Use the login command from this notebook’s start page before connecting. Use a project you can write to. Classifier training runs on this notebook's CPU; only the explicit routing and judge buttons use billed inference.")]) if get_step()=="setup" else mo.md("")
-    return (allowance, connect, project_input,)
+    mo.vstack([project_input,allowance,routing_enable_ces,connect,mo.md("Use the login command from this notebook’s start page before connecting. Use a project you can write to. Classifier training runs on this notebook's CPU; only the explicit routing and judge buttons use billed inference.")]) if get_step()=="setup" else mo.md("")
+    return (allowance, connect, project_input, routing_enable_ces,)
 
 
 # workshop-cell: request_routing/action/connect
 @app.cell(hide_code=True)
-def _(WorkshopSession, allowance, connect, mo, project_input, refresh, set_context, set_step, setup):
+def _(WorkshopSession, allowance, connect, mo, project_input, refresh, routing_enable_ces, set_context, set_step, setup):
     mo.stop(not connect.value)
     _s=WorkshopSession.from_environment("banking-routing",project=project_input.value,budget_usd=allowance.value)
     _access=_s.check_access()
     _s.restore()
+    setup.sync_ces_preference(_s,routing_enable_ces.value)
     setup.save_access(_s,_access)
     set_context({"session":_s})
     set_step(_s.get_view("setup"))
@@ -805,8 +807,9 @@ def _(get_context, get_revision, get_step, mo, teaching, ui):
     _s=get_context().get("session")
     _revision=get_revision()
     retrain=mo.ui.run_button(label="Train a classifier with my reviewed examples",disabled=not bool(_s and teaching.saved(_s,"routing/review")))
-    mo.vstack([mo.Html(ui.step("Add reviewed examples to the training dataset","The classifier will use your accepted labels, including a label that differs from the published annotation. Inspect disagreements before training. This is a new experiment; extra labels do not guarantee a higher score.","Compare validation results and choose which version to freeze.")),retrain]) if get_step()=="improve" else mo.md("")
-    return (retrain,)
+    distill_student_button=mo.ui.run_button(label="Distill review-pool teacher routes + my reviews into a fast student",disabled=not bool(_s and teaching.saved(_s,"routing/baseline/embedding")))
+    mo.vstack([mo.Html(ui.step("Add reviewed examples or distill teacher routes into a fast student","The classifier uses your accepted human labels (weight 1.0), and optional Teacher -> Student Distillation adds confident review-pool teacher predictions + exports SFT JSONL for Serverless Fine-Tuning (`advanced.py`) without touching validation or test cases.","Compare validation Macro-F1 alongside latency and API cost per 1,000 requests before choosing which version to freeze.")),retrain,distill_student_button]) if get_step()=="improve" else mo.md("")
+    return (distill_student_button, retrain,)
 
 
 # workshop-cell: request_routing/action/retrain
@@ -833,12 +836,50 @@ def _(classifier_editor, get_context, get_data, joblib, mo, refresh, retrain, re
     return
 
 
+# workshop-cell: request_routing/action/distill_student_button
+@app.cell
+def _(classifier_editor, distill_student_button, get_context, get_data, joblib, mo, refresh, review_threshold, reviewed_dataset, routing, show_result, teaching, time, trace_saved, validated_json):
+    mo.stop(not distill_student_button.value)
+    _s=get_context()["session"]
+    _data=get_data()
+    teaching.check_classifier(classifier_editor.value)
+    _intents=sorted({r["label"] for r in _data["rows"] if r["split"]=="train"})
+    _reviewed=reviewed_dataset(_s,routing.checksum(_data["root"]/"manifest.json"))
+    _margin_pool=routing.select_review(teaching.saved(_s,"routing/baseline/embedding")["result"]["review"],budget=8)
+    _teacher_routes=[]
+    _teacher_requests=[]
+    for _row in _margin_pool:
+        with _s.stage("routing/distill/teacher/"+_row["case_id"],config={"case_id":_row["case_id"]}) as _tstage:
+            if _tstage.needs_run:
+                _val,_req=validated_json(_s,_tstage.id,routing.route_messages(_row["text"],_intents),lambda v:routing.validate_route(v,_intents),max_tokens=512)
+                _tstage.record({"case_id":_row["case_id"],"output":_val,"request_id":_req["id"]})
+        _teacher_routes.append(_tstage.result)
+        _req_rec=_s.read()["requests"].get(_tstage.result.get("request_id",""))
+        if _req_rec:_teacher_requests.append(_req_rec)
+    with _s.stage("routing/improve/distilled",config={"reviewed_dataset":_reviewed["version"],"teacher_cases":[r["case_id"] for r in _teacher_routes]},sources={"classifier.py":classifier_editor.value}) as _stage:
+        if _stage.needs_run:
+            _started=time.time()
+            _fitted=routing.distill_student(_data,teacher_routes=_teacher_routes,reviewed=_reviewed["rows"],factory=teaching.functions(classifier_editor.value)["make_classifier"])
+            _rows=routing.predict(_fitted,_data,"validation",threshold=review_threshold.value)
+            _path=_stage.output_dir/"classifier.joblib"
+            _sft_path=_stage.output_dir/"distillation-sft.jsonl"
+            joblib.dump(_fitted,_path)
+            _sft_path.write_text(routing.distillation_sft_jsonl(_data,teacher_routes=_teacher_routes,reviewed=_reviewed["rows"]))
+            _eff=routing.distillation_efficiency_table(_rows,teacher_records=_teacher_requests)
+            _event={"id":_stage.id+"/distill","name":"distill_teacher_to_student","arguments":{"teacher_examples":_fitted["teacher_examples"],"human_examples":_fitted["human_examples"]},"result":routing.score(_rows),"started_at":_started,"ended_at":time.time(),"status":"complete"}
+            _stage.record({"model_file":str(_path.relative_to(_s.root)),"model_sha256":routing.checksum(_path),"sft_jsonl":str(_sft_path.relative_to(_s.root)),"validation":_rows,"metrics":routing.score(_rows),"efficiency":_eff,"events":[_event]},files=[_path,_sft_path])
+    show_result("distilled student",{"validation":_stage.result["metrics"],"efficiency":_stage.result["efficiency"],"sft_jsonl":_stage.result["sft_jsonl"],"trace":trace_saved(_stage)})
+    _s.checkpoint("improve")
+    refresh()
+    return
+
+
 # workshop-cell: request_routing/controls/freeze
 @app.cell(hide_code=True)
 def _(get_context, get_revision, get_step, mo, teaching, ui):
     _s=get_context().get("session")
     _revision=get_revision()
-    freeze_choice=mo.ui.dropdown({"Classifier on frozen MiniLM features":"embedding","Classifier with my reviews":"reviewed"},value="Classifier on frozen MiniLM features",label="Selected version")
+    freeze_choice=mo.ui.dropdown({"Classifier on frozen MiniLM features":"embedding","Classifier with my reviews":"reviewed","Distilled teacher + human student":"distilled"},value="Classifier on frozen MiniLM features",label="Selected version")
     freeze_reason=mo.ui.text_area(label="Why choose this version? Cite a validation case or metric.",full_width=True)
     _freeze_blocked=teaching.freeze_prerequisite(_s)
     freeze=mo.ui.run_button(label="Freeze the classifier and review threshold",disabled=bool(_freeze_blocked))
@@ -856,7 +897,7 @@ def _(freeze, freeze_choice, freeze_reason, get_context, mo, policy_editor, refr
     if teaching.freeze_prerequisite(_s):raise ValueError(teaching.freeze_prerequisite(_s))
     if not freeze_reason.value.strip():raise ValueError("Explain your selection before final evaluation.")
     if teaching.saved(_s,"routing/final/selected"):raise ValueError("This workspace has already used the final test set. Keep its frozen selection; start a separately labeled teaching retest for another choice.")
-    _selected=teaching.saved(_s,"routing/improve" if freeze_choice.value=="reviewed" else "routing/baseline/embedding")
+    _selected=teaching.saved(_s,"routing/improve/distilled" if freeze_choice.value=="distilled" else "routing/improve" if freeze_choice.value=="reviewed" else "routing/baseline/embedding")
     if not _selected:raise ValueError("Train the selected version before freezing it.")
     teaching.check_policy(policy_editor.value)
     with _s.stage("routing/freeze",config={"selected_stage":_selected["id"],"threshold":review_threshold.value},sources={"review-policy.py":policy_editor.value}) as _stage:
@@ -909,7 +950,7 @@ def _(get_context, get_revision, get_step, mo, teaching):
     return (final_picker,)
 
 
-# workshop-cell: request_routing/display/54
+# workshop-cell: request_routing/display/55
 @app.cell(hide_code=True)
 def _(final_picker, get_context, get_step, mo, teaching, ui):
     mo.stop(get_step()!="final" or not final_picker.value)
@@ -943,6 +984,8 @@ def _(get_context, get_revision, get_step, mo, release_lab, teaching, ui):
     release_decide=mo.ui.run_button(label="Save my release decision",disabled=not bool(_release_records.get("repair")))
     release_rollback=mo.ui.run_button(label="Restore the previous release and verify its predictions",disabled=not bool(_release_records.get("decision")))
     release_retry=mo.ui.run_button(label="Retry release publication only",disabled=not bool(_release_records.get("prepare")))
+    registry_target=mo.ui.text(value=_s.get_draft("routing/registry-target","wandb-registry-model/banking-routing") if _s else "wandb-registry-model/banking-routing",label="W&B Registry target collection",full_width=True,on_change=lambda v:_s.save_draft("routing/registry-target",v) if _s else None)
+    link_registry_button=mo.ui.run_button(label="Promote accepted release to W&B Registry",disabled=not bool(_release_records.get("decision") and _release_records["decision"]["result"]["release"]["decision"]=="release"))
     _phase_ui={
         "prepare":mo.vstack([mo.md("**1. Package the selected router.** Save its classifier, preprocessing identity, label order, review policy, and source. Freeze one review-pool request per intent before computing any release predictions."),release_prepare]),
         "reproduce":mo.vstack([mo.md("**2. Reload the published version.** Upload the saved package, download its exact `:vN` version, and predict the fixed request batch. This uses cached features and CPU classifier inference. It makes no model API calls."),release_reload]),
@@ -951,8 +994,8 @@ def _(get_context, get_revision, get_step, mo, release_lab, teaching, ui):
         "decision":mo.vstack([mo.md("**5. Decide whether to release.** Read the checks and matching requests below. The repair should reproduce the healthy classifier, including its remaining mistakes. Saving this decision uploads the saved repaired package; it does not run it again."),release_choice,release_reason,release_decide]),
         "rollback":mo.vstack([mo.md("**6. Practice rollback.** Download the previous exact artifact and compare its outputs with the healthy batch. A saved pointer alone is not a verified rollback."),release_rollback]),
         "complete":mo.md("**Release drill saved.** Explain the defect, your repair, and the rollback result in the conclusion. The official test comparison above is unchanged.")}
-    mo.vstack([mo.Html(ui.heading("The classifier passed. The release did not.","Your support team has selected a router. Now check that the released files preserve the same decisions. This is a controlled release drill, not a new claim about model quality.",theme="routing")),mo.md("**Regression set:** one lexical-first review-pool request per intent. Some may have been used for review or retraining. These are reproduction checks, not independent test results."),_phase_ui[_phase] if _release_ready else mo.callout(mo.md("Complete the final classifier comparison first. [Go to the final comparison](#final)."),kind="warn"),mo.accordion({"Publication failed?":mo.vstack([mo.md("Saved executions remain available. Retry uploads here, then use the current step's button. Completed batches are reused."),release_retry]),"Optional Registry exercise":mo.md("The required release is this notebook's batch predictor. If you have Registry access, link the exact artifact version after the checks pass. Registry does not deploy it.")})]) if get_step()=="release" else mo.md("")
-    return (release_check, release_check_editor, release_choice, release_decide, release_incident, release_loader_editor, release_prepare, release_reason, release_reload, release_repair, release_retry, release_rollback,)
+    mo.vstack([mo.Html(ui.heading("The classifier passed. The release did not.","Your support team has selected a router. Now check that the released files preserve the same decisions. This is a controlled release drill, not a new claim about model quality.",theme="routing")),mo.md("**Regression set:** one lexical-first review-pool request per intent. Some may have been used for review or retraining. These are reproduction checks, not independent test results."),_phase_ui[_phase] if _release_ready else mo.callout(mo.md("Complete the final classifier comparison first. [Go to the final comparison](#final)."),kind="warn"),mo.accordion({"Publication failed?":mo.vstack([mo.md("Saved executions remain available. Retry uploads here, then use the current step's button. Completed batches are reused."),release_retry]),"W&B Registry promotion (:vN lineage)":mo.vstack([mo.md("Link the accepted `:vN` release artifact to W&B Registry (`wandb-registry-model/...`) once release checks pass. If organization Registry write permissions are restricted, the pinned project artifact remains the source of truth."),registry_target,link_registry_button])})]) if get_step()=="release" else mo.md("")
+    return (link_registry_button, registry_target, release_check, release_check_editor, release_choice, release_decide, release_incident, release_loader_editor, release_prepare, release_reason, release_reload, release_repair, release_retry, release_rollback,)
 
 
 # workshop-cell: routing.release.prepare
@@ -1038,6 +1081,22 @@ def _(get_context, get_data, mo, publish_routing_results, refresh, release_lab, 
     show_result("rollback trace",trace_saved(_record))
     _s.checkpoint("release")
     show_result("release comparison",publish_routing_results(_s,include_judge=False,include_final=False))
+    refresh()
+    return
+
+
+# workshop-cell: routing.release.registry
+@app.cell(hide_code=True)
+def _(get_context, link_registry_button, mo, refresh, registry_target, releases, show_result, teaching):
+    mo.stop(not link_registry_button.value)
+    _s=get_context()["session"]
+    _decision=teaching.saved(_s,"routing/release/decision")
+    if not _decision:raise ValueError("Save an accepted release decision first.")
+    try:
+        _receipt=releases.link_registry(_s,_decision["result"]["release"]["id"],registry_target.value.strip())
+        show_result("registry promotion",{"status":"linked_to_registry",**_receipt})
+    except Exception as _error:
+        show_result("registry promotion",{"status":"project_artifact_retained","artifact":_decision["result"]["release"]["artifact"],"target":registry_target.value.strip(),"note":"Registry write requires org-level Registry access; exact :vN project artifact remains pinned.","error":str(_error)})
     refresh()
     return
 
@@ -1175,7 +1234,7 @@ def _(conclusion, get_context, mo, publish, publish_report, publish_routing_resu
     return
 
 
-# workshop-cell: request_routing/display/72
+# workshop-cell: request_routing/display/74
 @app.cell(hide_code=True)
 def _(get_context, get_revision, get_step, mo, teaching, ui):
     mo.stop(get_step()!="report")
@@ -1187,7 +1246,7 @@ def _(get_context, get_revision, get_step, mo, teaching, ui):
     return
 
 
-# workshop-cell: request_routing/display/73
+# workshop-cell: request_routing/display/75
 @app.cell(hide_code=True)
 def _(get_output, get_step, mo, ui):
     _outputs=get_output()

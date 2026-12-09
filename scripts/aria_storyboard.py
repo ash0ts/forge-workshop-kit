@@ -19,7 +19,8 @@ KIT = Path(__file__).resolve().parents[1]
 # directly so rendering does not require the participant package or its SDKs.
 _handoff = runpy.run_path(str(KIT / 'src/forge_workshop_kit/aria_visual.py'))['handoff']
 SLUGS = {'pending':'pending_inc','solar':'solar_autoresearch','routing':'request_routing',
-         'inspection':'visual_inspection','transit':'transit_factory','airline_monitoring':'airline_monitoring'}
+         'inspection':'visual_inspection','transit':'transit_factory','airline_monitoring':'airline_monitoring',
+         'robotics':'robotics_workcell'}
 PLACEMENTS = {
  'pending': [('investigate','manual',117),('conclusion','report',230)],
  'solar': [('investigate','images-window',147),('conclusion','conclusion-turn',348)],
@@ -27,6 +28,7 @@ PLACEMENTS = {
  'inspection': [('investigate','patch-grid',64),('conclusion','reproduce',230)],
  'transit': [('investigate','Shared memory needs something worth sharing',200),('conclusion','Publish the version you can reproduce',335)],
  'airline_monitoring': [('investigate','tag-definition',110),('conclusion','conclusion',345)],
+ 'robotics': [('investigate','exercise-curate',122),('conclusion','workshop-take-home',195)],
 }
 QUESTIONS = {
  'pending': ('Did the employee verify the account before claiming completion?', 'Did the harness change account correctness, tool behavior, or both?'),
@@ -35,6 +37,7 @@ QUESTIONS = {
  'inspection': ('Is this validation error about features, the threshold, or missing evidence?', 'Which defects were recovered, and which mistakes remain?'),
  'transit': ('Which development observation could support a useful project lesson?', 'Did coordination or the accepted lesson improve the delivered application?'),
  'airline_monitoring': ('Does this turn establish an unrequested itinerary change?', 'What changed in booking correctness, monitoring agreement, and coverage?'),
+ 'robotics': ('Does the calibration evidence establish why v0 crashes and why v1 stalls 20 Hz?', 'Did v2 preserve 100% unseen shift safety inside the 50 ms robot tick?'),
 }
 RECORDS = {
  'pending': [('Ticket and checked account','Selected starting execution','Tool result and read_skill event'),('Same fresh ticket','Three frozen harnesses','Account checks and tool events')],
@@ -43,6 +46,7 @@ RECORDS = {
  'inspection': [('Validation board photograph','Whole-image score and cutoff','Frozen features and reference label'),('Same final boards','Frozen detectors and cutoffs','Misses, false alarms, review volume')],
  'transit': [('Approved feature and contracts','Both integrated builds','Public checks and worker events'),('Matching acceptance scenarios','Frozen builds and memory inputs','Outputs, time, total cost')],
  'airline_monitoring': [('Passenger request','Original and returned itinerary','Reviewed turn and recovery events'),('Matching reserved bookings','Original and repaired versions','Agent checks, monitor coverage')],
+ 'robotics': [('Calibration episode & bounds','v0 crash vs v1 VLM teacher','Collision flags and ms latency'),('Unseen heldout_shift picks','Frozen v0, v1, and v2 policies','Zero-collision rate & 50 ms fit')],
 }
 
 def _key(row):

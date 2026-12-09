@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="455" viewBox="0 0 1200 455" role="img" aria-label="A 6-DOF robot kitting cell, sim-in-the-loop VLM teacher, and distilled 20 Hz edge policy">
+  <title>A 6-DOF robot kitting cell, sim-in-the-loop VLM teacher, and distilled 20 Hz edge policy</title>
+  <desc>Illustrative 6-DOF tabletop kitting workcell. Open-loop v0 clips a 140 mm bin wall and cracks 8 N vials. Cloud VLM plus simulator v1 recovers safely in 8.1 seconds. Distilled local policy v2 clears at z=245 mm with 5.4 N grasp force in 0.7 milliseconds.</desc>
+  <style>text{font-family:"IBM Plex Sans";fill:#242522}.mono{font-family:"IBM Plex Mono"}</style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="none" stroke="#242522" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="455" fill="#f4f3ef"/>
+
+  <!-- Card 1: v0 Open-Loop Crash -->
+  <rect x="28" y="48" width="352" height="358" fill="#fff" stroke="#242522" stroke-width="2"/>
+  <rect x="28" y="48" width="352" height="58" fill="#e8e9e3" stroke="#242522" stroke-width="1.5"/>
+  <text x="48" y="86" font-size="25" font-weight="600">v0 · Open-loop pick</text>
+  <text x="48" y="140" font-size="22" class="mono" fill="#60625d">z_clear = 110 mm</text>
+  <text x="48" y="176" font-size="22" class="mono" fill="#60625d">f_grasp = 14.2 N</text>
+  <line x1="48" y1="202" x2="358" y2="202" stroke="#b6b7af" stroke-width="1.5"/>
+  <!-- Mini X-Z bin wall collision -->
+  <line x1="56" y1="342" x2="348" y2="342" stroke="#242522" stroke-width="4"/>
+  <rect x="184" y="256" width="18" height="86" fill="#ec5b28"/>
+  <path d="M84 316 Q 138 286 192 288" fill="none" stroke="#ec5b28" stroke-width="4" stroke-dasharray="8 6"/>
+  <circle cx="193" cy="288" r="9" fill="#ec5b28"/>
+  <text x="56" y="382" font-size="22" font-weight="600" fill="#ec5b28">17% safe · clips 140 mm rim</text>
+
+  <!-- Card 2: v1 Sim + VLM Teacher -->
+  <rect x="424" y="48" width="352" height="358" fill="#fff" stroke="#242522" stroke-width="2"/>
+  <rect x="424" y="48" width="352" height="58" fill="#e8e9e3" stroke="#242522" stroke-width="1.5"/>
+  <text x="444" y="86" font-size="25" font-weight="600">v1 · VLM + sim teacher</text>
+  <text x="444" y="140" font-size="22" class="mono">inspect_scene</text>
+  <line x1="444" y1="158" x2="754" y2="158" stroke="#b6b7af" stroke-width="1.5"/>
+  <text x="444" y="196" font-size="22" class="mono">simulate_waypoint_plan</text>
+  <line x1="444" y1="214" x2="754" y2="214" stroke="#b6b7af" stroke-width="1.5"/>
+  <text x="444" y="252" font-size="22" class="mono">so101_leader teleop</text>
+  <rect x="444" y="280" width="312" height="54" fill="#f4f3ef" stroke="#242522" stroke-width="1.5"/>
+  <text x="458" y="315" font-size="21" class="mono">latency: 8,100 ms (stalls 20 Hz)</text>
+  <text x="444" y="382" font-size="22" font-weight="600">100% safe · curates demos</text>
+
+  <!-- Card 3: v2 Distilled 20 Hz Student -->
+  <rect x="820" y="48" width="352" height="358" fill="#fff" stroke="#242522" stroke-width="2"/>
+  <rect x="820" y="48" width="352" height="58" fill="#e8e9e3" stroke="#242522" stroke-width="1.5"/>
+  <text x="840" y="86" font-size="25" font-weight="600">v2 · Distilled 20 Hz edge</text>
+  <text x="840" y="140" font-size="22" class="mono">z_clear = 245 mm (&gt;140)</text>
+  <text x="840" y="176" font-size="22" class="mono">f_grasp = 5.4 N (&lt;8 N vial)</text>
+  <line x1="840" y1="202" x2="1150" y2="202" stroke="#b6b7af" stroke-width="1.5"/>
+  <!-- Mini X-Z clean clearance arc -->
+  <line x1="848" y1="342" x2="1140" y2="342" stroke="#242522" stroke-width="4"/>
+  <rect x="976" y="256" width="18" height="86" fill="#60625d"/>
+  <path d="M874 316 C 920 206, 1042 206, 1104 316" fill="none" stroke="#2d7a4f" stroke-width="4.5"/>
+  <circle cx="874" cy="316" r="6" fill="#2d7a4f"/>
+  <circle cx="1104" cy="316" r="6" fill="#2d7a4f"/>
+  <text x="848" y="382" font-size="22" font-weight="600" fill="#2d7a4f">100% safe · 0.7 ms CPU (0 tok)</text>
+
+  <!-- Connecting arrows -->
+  <path d="M380 226H420" fill="none" stroke="#242522" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M776 226H816" fill="none" stroke="#242522" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

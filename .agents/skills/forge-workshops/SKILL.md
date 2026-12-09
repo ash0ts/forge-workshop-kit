@@ -23,6 +23,7 @@ Load only the material needed for the requested change:
 | Build or publish a release | [Maintenance](../../../docs/maintenance.md) and [release checks](../../../docs/release-checks.md) |
 | Write or update public learning Reports | [Report sources](../../../reports/README.md) and [Report publication](../../../docs/maintenance.md#publish-learning-reports) |
 | Prepare a customer demo, facilitator handoff, or recording | [Choose a workshop package](../../../docs/use-the-workshops.md), [facilitator start](../../../docs/facilitator-start.md), [Loom walkthrough](../../../docs/loom-walkthrough.md), and [tracked sharing links](../../../docs/share-links.md) |
+| Export or adapt workshops for scored quest platforms or Evaluation Studio | [Platform interoperability and Evaluation Studio](../../../docs/platform-interoperability.md) |
 | Produce or revise narrated workshop video and sound cues | [Video production](../../../docs/video-production.md); edit `edit.json` and `audio.json`, then use the existing generation, alignment, mixing, and asset-organization scripts |
 
 ## Establish the work

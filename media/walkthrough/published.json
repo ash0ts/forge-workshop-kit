@@ -87,6 +87,42 @@
       "bytes": 36258116,
       "sha256": "449d5a18940f378a6f6ed04fc61f1114a3bb819ab10311b14cc20f52fcaa58d0",
       "url": "https://github.com/ash0ts/forge-workshop-kit/releases/download/v0.12.0/forge-workshops-video-edit-20261116.zip"
+    },
+    {
+      "filename": "forge-2027-full-walkthrough.mp4",
+      "release_filename": "forge-2027-full-walkthrough-20261209.mp4",
+      "role": "field_tour_video",
+      "content_type": "video/mp4",
+      "bytes": 5831399,
+      "sha256": "921e636d87c619ede02b2d175c0688413fb831aa0b803e5eabbed0425970fe8b",
+      "url": "https://github.com/ash0ts/forge-workshop-kit/releases/download/v0.12.0/forge-2027-full-walkthrough-20261209.mp4"
+    },
+    {
+      "filename": "forge-2027-full-walkthrough.vtt",
+      "release_filename": "forge-2027-full-walkthrough-20261209.vtt",
+      "role": "field_tour_captions",
+      "content_type": "text/vtt",
+      "bytes": 4099,
+      "sha256": "b526fb03c53636309b2ecc4f59dde1e36329f4668a9ca6aaa7fa62a9eaec15ec",
+      "url": "https://github.com/ash0ts/forge-workshop-kit/releases/download/v0.12.0/forge-2027-full-walkthrough-20261209.vtt"
+    },
+    {
+      "filename": "forge-2027-full-walkthrough.srt",
+      "release_filename": "forge-2027-full-walkthrough-20261209.srt",
+      "role": "field_tour_subtitles",
+      "content_type": "application/x-subrip",
+      "bytes": 4160,
+      "sha256": "1ca6300985fda260fa2bdecce8558ff72cd9be5ced00eb571af74a969253165c",
+      "url": "https://github.com/ash0ts/forge-workshop-kit/releases/download/v0.12.0/forge-2027-full-walkthrough-20261209.srt"
+    },
+    {
+      "filename": "forge-2027-full-walkthrough-poster.png",
+      "release_filename": "forge-2027-full-walkthrough-poster-20261209.png",
+      "role": "field_tour_poster",
+      "content_type": "image/png",
+      "bytes": 278830,
+      "sha256": "5c393179b0c86efa3441a47b75dd09ec1a0d44f16f9f2bc697f5a64fdf748ef3",
+      "url": "https://github.com/ash0ts/forge-workshop-kit/releases/download/v0.12.0/forge-2027-full-walkthrough-poster-20261209.png"
     }
   ]
 }

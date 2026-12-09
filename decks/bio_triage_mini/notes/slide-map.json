@@ -1,0 +1,350 @@
+{
+  "duration_minutes": 55,
+  "qa_minutes": 35,
+  "total_slides": 15,
+  "main_slides": 15,
+  "sections": [
+    {
+      "anchor": "setup",
+      "title": "Step 1 \u00b7 Sandbox & Redaction",
+      "start_minute": 0,
+      "duration_minutes": 8,
+      "slides": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "anchor": "observe",
+      "title": "Step 2 \u00b7 Safety Rule & Trace Check",
+      "start_minute": 8,
+      "duration_minutes": 10,
+      "slides": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "anchor": "compass",
+      "title": "Step 3 \u00b7 Server-Side Compute Compass",
+      "start_minute": 18,
+      "duration_minutes": 12,
+      "slides": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "anchor": "distill",
+      "title": "Step 4 \u00b7 Teacher-to-Student Distillation",
+      "start_minute": 30,
+      "duration_minutes": 13,
+      "slides": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "anchor": "report",
+      "title": "Step 5 \u00b7 Held-Out & Registry",
+      "start_minute": 43,
+      "duration_minutes": 12,
+      "slides": [
+        13,
+        14,
+        15
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "number": 1,
+      "key": "opening",
+      "title": "Screen 24 CNS lead candidates without leaking a single scaffold.",
+      "kind": "explanation",
+      "notes": "Set the regulated Bio-ML context: proprietary structures cannot leak into spans, raw assay dumps cannot blow ingestion quotas, and toxic ClinTox compounds cannot advance.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "opening",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "setup",
+        "start_minute": 0,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 2,
+      "key": "agent-loop",
+      "title": "Five steps from sandboxed screening to a zero-token student",
+      "kind": "explanation",
+      "notes": "Walk left to right across the 55-minute arc before attendees run Step 1.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "agent-loop",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "setup",
+        "start_minute": 3,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 3,
+      "key": "step1-quotas",
+      "title": "Step 1 \u00b7 Enforce redaction and trace byte budgets at the boundary",
+      "kind": "exercise",
+      "notes": "Prompt attendees to click Step 1 in Marimo. Highlight Dedicated-safe endpoint resolution and proactive span byte budgets.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step1-quotas",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "setup",
+        "start_minute": 6,
+        "duration_minutes": 2
+      },
+      "answer": null
+    },
+    {
+      "number": 4,
+      "key": "agent-skills",
+      "title": "Machine-readable skills keep coding-agent instrumentation consistent",
+      "kind": "explanation",
+      "notes": "Explain why repo-resident skills matter: coding agents follow machine-readable contracts rather than prose slide decks.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "agent-skills",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "observe",
+        "start_minute": 8,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 5,
+      "key": "span-contract",
+      "title": "Three span invariants that unlock Agent Lens rollups",
+      "kind": "explanation",
+      "notes": "Point out the exact 3 rules enforced by traces.py and verified by W&B MCP.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "span-contract",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "observe",
+        "start_minute": 11,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 6,
+      "key": "step2-doctor",
+      "title": "Step 2 \u00b7 Check ClinTox safety rules and trace v1-frontier-cot",
+      "kind": "exercise",
+      "notes": "Have attendees run the free ClinTox rule check first, then click Run v1-frontier-cot (~35 seconds).",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step2-doctor",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "observe",
+        "start_minute": 14,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 7,
+      "key": "server-aggregations",
+      "title": "Custom explorers should query server rollups, not raw trace dumps",
+      "kind": "explanation",
+      "notes": "Contrast client-side trace scanning against server-side aggregations (>150x wire reduction).",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "server-aggregations",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "compass",
+        "start_minute": 18,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 8,
+      "key": "compute-compass-concept",
+      "title": "Compute Compass: plot clinical safety and accuracy against tokens",
+      "kind": "explanation",
+      "notes": "Introduce Compute Compass: make underperforming token/compute spend visible immediately.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "compute-compass-concept",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "compass",
+        "start_minute": 22,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 9,
+      "key": "step3-compass",
+      "title": "Step 3 \u00b7 Render the Server-Side Compute Compass explorer",
+      "kind": "exercise",
+      "notes": "Click Step 3 (instant server rollup). Walk through the 3 Insights clusters at the bottom of the widget.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step3-compass",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "compass",
+        "start_minute": 26,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 10,
+      "key": "insights-clusters",
+      "title": "What Insights and ARIA reveal about frontier triage mistakes",
+      "kind": "explanation",
+      "notes": "Connect observability directly to action: Insights clusters tell us exactly how to weight student distillation.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "insights-clusters",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "distill",
+        "start_minute": 30,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 11,
+      "key": "distillation-mechanics",
+      "title": "Close the loop: Teacher rationales + safety weights \u2192 fast student",
+      "kind": "explanation",
+      "notes": "Emphasize split hygiene: distillation uses the 12-compound distill_pool, keeping the 6 held-out compounds sealed.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "distillation-mechanics",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "distill",
+        "start_minute": 34,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 12,
+      "key": "step4-distill",
+      "title": "Step 4 \u00b7 Distill v2-distilled-student and refresh Compute Compass",
+      "kind": "exercise",
+      "notes": "Click Step 4 (~20 seconds). Point out how v2-distilled-student lands at 100% ClinTox safety and 0 tokens.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step4-distill",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "distill",
+        "start_minute": 38,
+        "duration_minutes": 5
+      },
+      "answer": null
+    },
+    {
+      "number": 13,
+      "key": "registry-gate",
+      "title": "Gate W&B Registry promotion on sealed held-out EvalTables",
+      "kind": "explanation",
+      "notes": "Review the 3 automated release checks before unsealing the 6 held-out compounds in Step 5.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "registry-gate",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "report",
+        "start_minute": 43,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 14,
+      "key": "step5-final",
+      "title": "Step 5 \u00b7 Evaluate held-out leads, promote to Registry & publish Report",
+      "kind": "exercise",
+      "notes": "Click Step 5 (~35 seconds). Open the generated Forge Report and EvalTables links.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step5-final",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "report",
+        "start_minute": 47,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 15,
+      "key": "workshop-take-home",
+      "title": "Take the coding-agent loop back to your own repository",
+      "kind": "workshop-sharing",
+      "notes": "Leave visible during the 35-minute Q&A while helping attendees drop skills/forge-agent-loop/SKILL.md into their repos.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "workshop-take-home",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "report",
+        "start_minute": 51,
+        "duration_minutes": 4
+      },
+      "answer": null
+    }
+  ]
+}

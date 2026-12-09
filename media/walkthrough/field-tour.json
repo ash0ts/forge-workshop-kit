@@ -1,0 +1,100 @@
+{
+  "title": "Forge 2027 Field Walkthrough: Industry Tracks, Screens, and Measured Outcomes",
+  "subtitle": "Continuous 1080p product walkthrough across the public Workshop Hub, live CoreWeave Forge Evaluation Studio, Agent Lens, custom server-side explorers, and zero-cookie public Forge Reports.",
+  "video_filename": "forge-2027-full-walkthrough.mp4",
+  "captions_vtt": "forge-2027-full-walkthrough.vtt",
+  "captions_srt": "forge-2027-full-walkthrough.srt",
+  "poster_filename": "forge-2027-full-walkthrough-poster.png",
+  "script_doc": "../packet/docs/sales-product-marketing-script.html",
+  "chapters": [
+    {
+      "id": "hub-and-plugin",
+      "start_seconds": 0,
+      "title": "01 · Public Hub, 90-Minute Mini Labs, and Coding-Agent Plugin",
+      "when": "First 60 seconds of a platform overview, meetup kickoff, or engineering architecture call.",
+      "where": "Public Workshop Hub (ash0ts.github.io/forge-workshop-kit/), 90-minute mini library (/mini/), and skills/forge-agent-loop/.",
+      "why": "Teams run terminal coding agents, ARIA in the browser, and human reviewers in Evaluation Studio at the same time. Without shared state and server-side rollups, agents burn context windows on raw JSON and repeat already-rejected experiments.",
+      "how": "Open the public library, browse the seven full workshops and four 90-minute industry mini labs, inspect the one-command sandboxed marimo start page, and point Claude Code or Cursor at skills/forge-agent-loop/mcp.json and PROJECT_CONTEXT.md.",
+      "implementation": "Hosted W&B MCP endpoint (https://mcp.withwandb.com/mcp) plus optimistic-concurrency PROJECT_CONTEXT.md and wandb.Artifact(type='project-context') with secret scrubbing and duplicate-ablation blocking.",
+      "wow": "150x to 185x smaller trace wire payloads (1.3 KB to 1.9 KB rollups vs 240 KB to 315 KB raw traces) and automatic duplicate-ablation blocking across parallel agents.",
+      "narration": [
+        "Every customer pilot, meetup, and SE demo starts from the public Forge Workshop Kit hub: seven full Python workshops plus four 90-minute industry mini labs that execute in five minutes of live compute.",
+        "Engineers drop the Forge Agent Loop plugin into Claude Code or Cursor to connect to hosted W&B MCP and share a versioned PROJECT_CONTEXT.md artifact with ARIA so parallel agents never repeat a rejected experiment."
+      ]
+    },
+    {
+      "id": "pending-agent-ops",
+      "start_seconds": 16,
+      "title": "02 · Enterprise Agent Ops: Pending, Inc. Billing & Refund Harness",
+      "when": "B2B SaaS, FinTech support, and tool-calling agent deals where polite LLM-as-a-judge scores hide broken database side effects or high frontier-model costs.",
+      "where": "Evaluation Studio (fc-demo-2026/pending-saas-studio-v2), Agent Lens (weave/agents), and the public Pending Forge Report.",
+      "why": "When a payment gateway throws HTTP 504 after mutating an account, an unguarded retry double-refunds the customer while apologizing politely, fooling text-only judges.",
+      "how": "Open Evaluation Studio Overview on pending-saas-studio-v2, inspect the naive tone judge audit versus the 3-way Compare, then jump into Agent Lens to inspect the duplicate refund_payment tool call.",
+      "implementation": "Live CoreWeave Inference (Llama-3.1-8B-Instruct vs GLM-5.3) instrumented with OpenTelemetry GenAI span attributes and deterministic post-turn SQLite ledger scorers.",
+      "wow": "Exposes a 0.95 polite-tone trap hiding 25% ledger accuracy, then lifts Llama-3.1-8B + Policy Skill & Idempotent Guardrails to 100% ledger accuracy without frontier latency.",
+      "narration": [
+        "In Pending, Inc., Evaluation Studio exposes why text-only judges fail: a baseline 8B agent scores 0.95 on polite tone while hitting just 25% actual billing ledger accuracy.",
+        "Clicking Open trace jumps straight into Agent Lens, revealing an unguarded retry after an HTTP 504 timeout; adding a structured Billing Policy Skill and idempotent guardrails lifts Llama-3.1-8B to 100% accuracy."
+      ]
+    },
+    {
+      "id": "bio-lead-triage",
+      "start_seconds": 38,
+      "title": "03 · Regulated Discovery: Bio-ML MoleculeNet Lead Triage & Distillation",
+      "when": "Pharma, biotech, healthcare, and regulated R&D deals balancing frontier scientific reasoning against high-throughput screening cost and safety.",
+      "where": "Evaluation Studio (fc-demo-2026/bio-moleculenet-studio-v2), standalone Compute Compass explorer (/explorers/bio-compute-compass.html), and the public Bio-ML Report.",
+      "why": "Simple Lipinski rules advance ClinTox-positive and PAINS-reactive compounds into costly synthesis, while a 4.36-second frontier Chemist LLM is too slow for 500,000-molecule screens.",
+      "how": "Inspect KIN-408 and quaternary-charged Glycopyrrolate in Evaluation Studio, trace GLM-5.3 + RDKit tool calls in Agent Lens, review the 1.5 KB server-side Compute Compass explorer, and verify the distilled student in Compare.",
+      "implementation": "Local RDKit descriptors, PAINS structural alerts, and 256-bit ECFP4 Morgan fingerprints distilled from teacher-curated rationales and promoted to W&B Registry.",
+      "wow": "ClinTox safety jumps from 33% to 100%, while distilling GLM-5.3 (4,360 ms) into a local ECFP4+ADMET student reaches 0.8 ms CPU inference (5,400x faster, 0 LLM tokens).",
+      "narration": [
+        "On Bio-ML Lead Triage, naive Lipinski rules hit only 33% ClinTox safety, whereas our GLM-5.3 plus RDKit teacher reaches 100% safety with auditable chemistry rationales at 4.36 seconds per compound.",
+        "Using a 1.5-kilobyte server-side Compute Compass rollup, we distill those teacher labels into a local ECFP4 fingerprint student that keeps 100% held-out safety in 0.8 milliseconds on CPU with zero LLM tokens."
+      ]
+    },
+    {
+      "id": "robotics-workcell",
+      "start_seconds": 55,
+      "title": "04 · Embodied Physical AI: 6-DOF Robotics Workcell & 20 Hz Edge Policy",
+      "when": "Robotics, industrial automation, autonomous hardware, and edge-control deals governed by strict real-time control loops (20 Hz / 50 ms).",
+      "where": "Evaluation Studio (fc-demo-2026/robotics-rollout-mini-dec2026), X-Z Clearance & 20 Hz Explorer (/explorers/robotics-20hz-explorer.html), and the public Robotics Report.",
+      "why": "Open-loop picks clip 140 mm bin walls and crush 8 N glass vials, while cloud VLM planners take 8.1 seconds per pick and raw human teleop demos contain noisy rim clips.",
+      "how": "Open the failing v0 pick in Evaluation Studio, inspect inspect_workcell_scene and simulate_waypoint_plan spans in Agent Lens, review X-Z clearance arcs in the custom explorer, and verify the distilled 20 Hz policy in Compare.",
+      "implementation": "6-DOF kinematics + grasp-slip + force simulator with RGB/CAD byte stripping (1.3 KB rollups), teleop curation (so101_leader), and gated W&B Registry edge-policy promotion.",
+      "wow": "Unseen shift-pick safety rises from 17% to 100% (0 collisions, 0 crushed vials) while controller latency drops 11,000x from 8,120 ms to 0.7 ms inside a 50 ms 20 Hz robot tick.",
+      "narration": [
+        "In the 6-DOF Robotics Workcell, open-loop waypoints clip the 140-millimeter bin wall and crush 8-Newton vials, while a sim-in-the-loop VLM teacher recovers safely in 8.1 seconds without uploading raw camera RGB.",
+        "Filtering noisy leader-arm teleop demos and distilling clean teacher trajectories produces a 0.7-millisecond local controller that hits 100% unseen shift safety inside a 20 Hz control loop."
+      ]
+    },
+    {
+      "id": "quant-alpha-fleet",
+      "start_seconds": 73,
+      "title": "05 · Systematic Trading: Quant Alpha Embargo & Parallel Frontier Fleet",
+      "when": "Quant funds, prop desks, FinTech risk teams, and ML groups running high-concurrency autonomous sweep fleets.",
+      "where": "Evaluation Studio (fc-demo-2026/quant-alpha-studio-v1), standalone Regime & Compute Compass explorer, PROJECT_CONTEXT.md artifact, and public Weave Evaluations.",
+      "why": "Same-bar t0 timestamp leaks fake +3.4 dev IR before collapsing out of sample, and unpenalized 36-sweep fleets burn 6.75x extra compute churning spread and impact.",
+      "how": "Compare 780 out-of-sample bar-symbol rows in Evaluation Studio across calm_trend and liquidity_squeeze, open the 1,867-byte Regime & Compute Compass explorer, verify aria-sweeper duplicate rejection in PROJECT_CONTEXT.md, and inspect Fleet B.",
+      "implementation": "180-bar x 13-equity microstructure panel with 2-bar purge/embargo, proprietary alpha expression scrubbing, and turnover-penalized L2 Ridge distillation.",
+      "wow": "Out-of-sample Net IR flips from -8.99 (v0 leaked) and -2.69 (v1 36-sweep churn) to +3.34 Net IR (+5.15 bps/bar in liquidity_squeeze) using 6x fewer sweeps and 168.7x smaller server rollups.",
+      "narration": [
+        "In Systematic Signal Autoresearch, enforcing a two-bar embargo and transaction-cost model exposes a leaked baseline at minus 8.99 Net IR and records the rejection in PROJECT_CONTEXT.md so parallel ARIA sweeps cannot repeat it.",
+        "Our 1,867-byte Regime Compass shows unpenalized Fleet A burning 36 sweeps for minus 2.69 Net IR, while Fleet B uses 6 embargoed sweeps to distill a turnover-penalized Ridge policy at plus 3.34 out-of-sample Net IR."
+      ]
+    },
+    {
+      "id": "public-proof-reports",
+      "start_seconds": 105,
+      "title": "06 · Zero-Cookie Public Forge Reports for Executive & Async Follow-Up",
+      "when": "Post-call executive follow-up emails, conference QR codes, meetup handouts, and async stakeholder sign-off.",
+      "where": "Public USER_READ Forge Reports (/wandb/fc-demo-2026/<project>/reports/...) verified in zero-cookie incognito Chromium.",
+      "why": "Champions lose momentum when their VP or risk lead hits a login wall trying to read the benchmark results after a demo.",
+      "how": "Open the live Quant Alpha or Bio-ML Forge Report in an incognito browser to show persistent charts, regime breakdowns, Evaluation tables, and W&B Registry lineage with zero login friction.",
+      "implementation": "Programmatic wandb_workspaces Report publication over USER_READ reference projects with automated incognito Playwright verification.",
+      "wow": "Every prospect leaves the call with a zero-cookie public Report link for executives and a 5-minute sandboxed marimo notebook for engineers.",
+      "narration": [
+        "Finally, every track publishes a zero-cookie public Forge Report verified in incognito browsers so champions can share live charts, regime tables, and Registry lineage with executives immediately after the call."
+      ]
+    }
+  ]
+}

@@ -260,22 +260,24 @@ def _(acceptance_code, current_session, digest, get_output, get_step, mo):
 
 # workshop-cell: transit_factory/controls/connect
 @app.cell(hide_code=True)
-def _(get_step, mo, setup):
+def _(get_step, mo, setup, ui):
     _env=setup.project_context()
     project=mo.ui.text(value=_env["project"],label="Your Forge project",disabled=_env["hosted"] and _env["detected"],full_width=True)
     allowance=mo.ui.number(value=8,start=.01,stop=1000,label="Inference allowance in USD; notebook compute is separate")
+    transit_enable_ces=ui.ces_addon_checkbox(mo)
     connect=mo.ui.run_button(label="Connect and restore my work")
-    mo.vstack([project,allowance,connect,mo.md("Keep this notebook in its saved folder and enter a Forge project you can write to. If you have not signed in, use the login command from the start page. Setup and the local checks make no model calls.")]) if get_step()=="setup" else mo.md("")
-    return (allowance, connect, project,)
+    mo.vstack([project,allowance,transit_enable_ces,connect,mo.md("Keep this notebook in its saved folder and enter a Forge project you can write to. If you have not signed in, use the login command from the start page. Setup and the local checks make no model calls.")]) if get_step()=="setup" else mo.md("")
+    return (allowance, connect, project, transit_enable_ces,)
 
 
 # workshop-cell: transit_factory/action/connect
 @app.cell(hide_code=True)
-def _(WorkshopSession, allowance, connect, digest, draft_cache, get_output, lab, mo, project, refresh, set_context, set_step, setup):
+def _(WorkshopSession, allowance, connect, digest, draft_cache, get_output, lab, mo, project, refresh, set_context, set_step, setup, transit_enable_ces):
     mo.stop(not connect.value)
     _s=WorkshopSession.from_environment("transit-factory",project=project.value,budget_usd=allowance.value)
     _access=_s.check_access()
     _s.restore()
+    setup.sync_ces_preference(_s,transit_enable_ces.value)
     setup.save_access(_s,_access)
     # Keep a checked pre-connection draft without replacing restored work.
     if _s.get_draft("factory/acceptance",None) is None and "acceptance" in draft_cache:

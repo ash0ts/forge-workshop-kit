@@ -145,3 +145,27 @@ def test_download_resolves_temporary_directory_alias(tmp_path, monkeypatch):
         raise_for_status=lambda: None, iter_bytes=lambda: iter([archive]))))
     destination = teaching.download(tmp_path / 'downloaded')
     assert (destination / 'cases.json').read_bytes() == payload
+
+
+def test_teacher_to_student_distillation_enforces_review_pool_and_exports_sft():
+    data = example_data()
+    human = [{'case_id': 'review/card_arrival/0', 'accepted_label': 'card_arrival', 'verified': True, 'label_source': 'human_review'}]
+    teacher = [
+        {'case_id': 'review/card_not_working/0', 'output': {'intent': 'card_not_working', 'needs_review': False, 'reason': 'Declined card'}},
+        {'case_id': 'review/card_arrival/1', 'output': {'intent': 'card_arrival', 'needs_review': True, 'reason': 'Ambiguous'}},
+    ]
+    student = routing.distill_student(data, teacher_routes=teacher, reviewed=human, teacher_weight=0.65)
+    assert student['distilled'] is True
+    assert student['human_examples'] == 1
+    assert student['teacher_examples'] == 1  # abstained teacher route is excluded
+    preds = routing.predict(student, data, 'validation')
+    table = routing.distillation_efficiency_table(
+        preds,
+        teacher_records=[{'started_at': 10.0, 'ended_at': 10.8, 'observed_usd': 0.0012}],
+    )
+    assert len(table) == 2 and table[0]['API Cost / 1k req ($)'] == 1.2 and table[1]['API Cost / 1k req ($)'] == 0.0
+    sft_lines = [json.loads(line) for line in routing.distillation_sft_jsonl(data, teacher_routes=teacher, reviewed=human).splitlines()]
+    assert {row['supervision'] for row in sft_lines} == {'human_review', 'teacher_distillation'}
+    with pytest.raises(ValueError, match='review pool'):
+        routing.distill_student(data, teacher_routes=[{'case_id': 'test/card_arrival/0', 'output': {'intent': 'card_arrival', 'needs_review': False, 'reason': 'Leak!'}}])
+

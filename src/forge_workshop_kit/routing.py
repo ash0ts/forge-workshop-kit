@@ -195,3 +195,136 @@ def judge_alignment(human, judged):
             "agreement": sum(r["failed"] == j["failed"] for r,j in available)/len(available) if available else None,
             "precision": tp/(tp+fp) if tp+fp else None, "recall": tp/(tp+fn) if tp+fn else None,
             "false_alarms": fp, "missed_failures": fn}
+
+
+def distill_student(data, *, teacher_routes=(), reviewed=(), seed=17, C=10.0, teacher_weight=0.65, factory=None):
+    """Distill review-pool teacher routes + human reviews into a fast student without touching validation/test."""
+    from sklearn.linear_model import LogisticRegression
+    from threadpoolctl import threadpool_limits
+
+    if not 0 < teacher_weight <= 1.0:
+        raise ValueError("teacher_weight must be in (0, 1].")
+    train_rows, train_features = partition(data, "train")
+    allowed_labels = {r["label"] for r in train_rows}
+    by_id = {r["id"]: (i, r) for i, r in enumerate(data["rows"])}
+
+    rows = list(train_rows)
+    vectors = [train_features]
+    weights = [1.0] * len(train_rows)
+    human_seen = set()
+
+    for review in reviewed:
+        case_id = review["case_id"]
+        if case_id in human_seen:
+            raise ValueError("A reviewed case was included more than once.")
+        human_seen.add(case_id)
+        index, row = by_id[case_id]
+        if row["split"] != "review":
+            raise ValueError("Only review-pool cases may extend the training dataset.")
+        if not review.get("verified") or review.get("label_source") != "human_review":
+            raise ValueError("Reviewed overrides require an accepted human label.")
+        if review["accepted_label"] not in allowed_labels:
+            raise ValueError("The reviewed label is outside the taxonomy.")
+        rows.append({**row, "label": review["accepted_label"]})
+        vectors.append(data["features"][index : index + 1])
+        weights.append(1.0)
+
+    teacher_seen = set()
+    teacher_added = 0
+    for item in teacher_routes:
+        case_id = item["case_id"]
+        if case_id in teacher_seen:
+            raise ValueError("A teacher route was included more than once.")
+        teacher_seen.add(case_id)
+        index, row = by_id[case_id]
+        if row["split"] != "review":
+            raise ValueError("Teacher distillation targets must come from the review pool, never validation or test.")
+        output = validate_route(item["output"], allowed_labels)
+        if case_id in human_seen or output["needs_review"]:
+            continue
+        rows.append({**row, "label": output["intent"]})
+        vectors.append(data["features"][index : index + 1])
+        weights.append(float(teacher_weight))
+        teacher_added += 1
+
+    stacked = np.concatenate(vectors, axis=0)
+    head = (factory or (lambda: LogisticRegression(C=C, max_iter=1000, random_state=seed)))()
+    start = time.perf_counter()
+    with threadpool_limits(limits=2):
+        model = head.fit(stacked, [r["label"] for r in rows], sample_weight=np.asarray(weights, dtype=float))
+    return {
+        "model": model,
+        "kind": "embedding",
+        "distilled": True,
+        "seed": head.get_params().get("random_state"),
+        "C": head.get_params().get("C"),
+        "head_parameters": head.get_params(),
+        "training_ids": [r["id"] for r in rows],
+        "teacher_examples": teacher_added,
+        "human_examples": len(human_seen),
+        "teacher_weight": float(teacher_weight),
+        "training_seconds": time.perf_counter() - start,
+    }
+
+
+def distillation_sft_jsonl(data, *, teacher_routes=(), reviewed=()):
+    """Export review-pool distillation supervision as SFT JSONL for Serverless Fine-Tuning (`advanced.py`)."""
+    train_rows, _ = partition(data, "train")
+    intents = sorted({r["label"] for r in train_rows})
+    by_id = {r["id"]: r for r in data["rows"]}
+    lines = []
+    human_ids = set()
+    for review in reviewed:
+        row = by_id[review["case_id"]]
+        if row["split"] != "review":
+            raise ValueError("Only review-pool cases can enter the distillation SFT export.")
+        human_ids.add(row["id"])
+        completion = {"intent": review["accepted_label"], "needs_review": False, "reason": "Verified human routing label."}
+        lines.append(json.dumps({
+            "case_id": row["id"],
+            "messages": route_messages(row["text"], intents),
+            "completion": json.dumps(completion),
+            "supervision": "human_review",
+        }))
+    for item in teacher_routes:
+        row = by_id[item["case_id"]]
+        if row["split"] != "review":
+            raise ValueError("Only review-pool teacher routes can enter the distillation SFT export.")
+        if row["id"] in human_ids:
+            continue
+        output = validate_route(item["output"], set(intents))
+        if output["needs_review"]:
+            continue
+        lines.append(json.dumps({
+            "case_id": row["id"],
+            "messages": route_messages(row["text"], intents),
+            "completion": json.dumps(output),
+            "supervision": "teacher_distillation",
+        }))
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def distillation_efficiency_table(student_rows, *, teacher_records=()):
+    """Compare Teacher LLM latency/cost per 1k requests against the distilled local student."""
+    student_metrics = score(student_rows)
+    student_per_1k_s = round((student_metrics.get("latency_seconds") or 0.0) / max(1, len(student_rows)) * 1000.0, 4)
+    rows = [{
+        "Router": "Distilled student (MiniLM + calibrated head)",
+        "Macro-F1": round(student_metrics["macro_f1"], 4) if student_metrics["macro_f1"] is not None else None,
+        "Accuracy": round(student_metrics["accuracy"], 4) if student_metrics["accuracy"] is not None else None,
+        "Latency / 1k req (s)": student_per_1k_s,
+        "API Cost / 1k req ($)": 0.0,
+        "Evaluated cases": len(student_rows),
+    }]
+    if teacher_records:
+        total_latency = sum(max(0.0, (r.get("ended_at") or 0.0) - (r.get("started_at") or 0.0)) for r in teacher_records)
+        total_cost = sum(float(r.get("observed_usd") or r.get("unknown_usd") or 0.0) for r in teacher_records)
+        rows.insert(0, {
+            "Router": "Prompted Teacher LLM (review-pool sample)",
+            "Macro-F1": None,
+            "Accuracy": None,
+            "Latency / 1k req (s)": round(total_latency / len(teacher_records) * 1000.0, 2),
+            "API Cost / 1k req ($)": round(total_cost / len(teacher_records) * 1000.0, 4),
+            "Evaluated cases": len(teacher_records),
+        })
+    return rows

@@ -348,14 +348,15 @@ def _(get_step, mo, setup, ui):
     _context = setup.project_context()
     project_input = mo.ui.text(value=_context["project"], placeholder="your-name/solar-research", label="Your Forge project", disabled=_context["hosted"] and _context["detected"], full_width=True)
     allowance = mo.ui.number(value=8, start=.01, stop=1000, label="Inference allowance in USD; notebook compute is separate")
+    solar_enable_ces = ui.ces_addon_checkbox(mo)
     connect_button = mo.ui.run_button(label="Connect and restore my work")
-    mo.vstack([mo.Html(ui.step("1. Connect to your own project", "Enter your writable Forge entity/project below, then click Connect and restore my work. Use the login command from the start page first. If you imported this file into Forge, check the detected project.", "Once the connection succeeds, add your first trace in the code below.")), mo.Html(ui.result("Copied notebook project", {"Project": _context["project"], "Access": "Uses your Forge login"})) if _context["hosted"] and _context["detected"] else project_input, allowance, connect_button])
-    return (allowance, connect_button, project_input,)
+    mo.vstack([mo.Html(ui.step("1. Connect to your own project", "Enter your writable Forge entity/project below, then click Connect and restore my work. Use the login command from the start page first. If you imported this file into Forge, check the detected project.", "Once the connection succeeds, add your first trace in the code below.")), mo.Html(ui.result("Copied notebook project", {"Project": _context["project"], "Access": "Uses your Forge login"})) if _context["hosted"] and _context["detected"] else project_input, allowance, solar_enable_ces, connect_button])
+    return (allowance, connect_button, project_input, solar_enable_ces,)
 
 
 # workshop-cell: solar_autoresearch/action/connect_button
 @app.cell(hide_code=True)
-def _(WorkshopSession, allowance, connect_button, mo, project_input, set_feedback, set_lab, set_step, setup, teaching):
+def _(WorkshopSession, allowance, connect_button, mo, project_input, set_feedback, set_lab, set_step, setup, solar_enable_ces, teaching):
     mo.stop(not connect_button.value)
     _s = None
     _access = None
@@ -363,6 +364,7 @@ def _(WorkshopSession, allowance, connect_button, mo, project_input, set_feedbac
         _s = WorkshopSession.from_environment("solar-autoresearch", project=project_input.value, budget_usd=allowance.value)
         _access = _s.check_access()
         _restored = _s.restore()
+        setup.sync_ces_preference(_s, solar_enable_ces.value)
         setup.save_access(_s, _access)
         set_lab(teaching.restore_state(_s))
         set_step(_s.get_view("setup"))
@@ -1099,16 +1101,15 @@ def _(get_step, mo, ui):
 
 # workshop-cell: solar_autoresearch/definitions/next_research_action
 @app.cell
-def _(teaching):
+def _(research, teaching):
     def next_research_action(session):
         # This reads saved decisions. It never launches an action by itself.
         return teaching.next_action(session)
 
     def choose_adoption(parent, executed):
-        # Lower validation error wins. Failed or equal candidates retain the parent.
-        if executed.get("metrics", {}).get("validation_error", float("inf")) < parent["metrics"]["validation_error"]:
-            return executed
-        return parent
+        # Lower validation error wins unless Compute Compass flags extreme compute bloat for <1% gain.
+        adopted, _ = research.choose_adoption_with_compass(parent, executed)
+        return adopted
     return (choose_adoption, next_research_action,)
 
 
@@ -1135,7 +1136,7 @@ def _(check_evidence, checked, digest, evidence_editor, mo, teaching):
 
 # workshop-cell: solar_autoresearch/controls/research_button
 @app.cell(hide_code=True)
-def _(digest, evidence_editor, get_feedback, get_lab, get_step, go_to, mo, next_research_action, teaching, ui):
+def _(digest, evidence_editor, get_feedback, get_lab, get_step, go_to, mo, next_research_action, research, teaching, ui):
     mo.stop(get_step() != "research")
     _s = get_lab().get("session")
     mo.stop(not _s, mo.md("Connect first."))
@@ -1164,8 +1165,15 @@ def _(digest, evidence_editor, get_feedback, get_lab, get_step, go_to, mo, next_
         _parts += [mo.Html(ui.result(_candidate.get("title", "Proposed change"), {"Decision": "Retain this version" if _candidate["decision"] == "KEEP" else "Change source", "Agent rationale": _candidate["rationale"]}, detail={"Source fingerprint": _candidate.get("fingerprint")})), mo.Html(ui.diff(_parent["source"], _candidate["source"]))]
     _probe_rows = [teaching.saved(_s, _prefix + "probe-result-" + str(index)) for index in (0, 1)]
     if any(_probe_rows):
-        _parts.append(mo.ui.table([{"Candidate": "AB"[index], "Status": "failed" if row["result"].get("errors") else "complete", "Validation error": row["result"].get("metrics", {}).get("validation_error"), "Error": "; ".join(row["result"].get("errors", []))} for index, row in enumerate(_probe_rows) if row], selection=None))
+        _parts.append(mo.ui.table([{"Candidate": "AB"[index], "Branch": row["result"].get("frontier_branch", "branch-" + "AB"[index]), "Forked from": (row["result"].get("fork_from_stage") or "parent")[:10], "Status": "failed" if row["result"].get("errors") else "complete", "Validation error": row["result"].get("metrics", {}).get("validation_error"), "Error": "; ".join(row["result"].get("errors", []))} for index, row in enumerate(_probe_rows) if row], selection=None))
+    _compass = research.compute_compass_summary(_s, _parent)
+    if _compass["entries"]:
+        _parts.append(mo.accordion({"Compute Compass · Frontier Efficiency vs. Validation MAE": mo.vstack([mo.Html(research.compute_compass_svg(_compass)), mo.ui.table([{"Branch": e["name"].replace("images/", ""), "Fork": (e.get("fork_from_stage") or "root")[:8], "Val MAE": e["validation_error"], "Compute units": e["compute_units"], "Multiplier": str(e["compute_multiplier"]) + "x", "Status": e["investment_status"]} for e in _compass["entries"]], selection=None)])}))
+    _both_reviewed = bool(_proposal) and all(teaching.saved(_s, _prefix + f"review-{i}") for i in (0, 1)) and not all(_probe_rows)
+    fleet_probe_button = mo.ui.run_button(label=f"Round {_number}: Run reviewed Frontier Fleet in parallel (A + B)", disabled=not (_both_reviewed and _parent and get_lab().get("images")))
     _parts += [research_note, research_button]
+    if _both_reviewed:
+        _parts.append(fleet_probe_button)
     solar_prerequisite_15 = ui.prerequisite(mo, "Compare the two manual image models first.", "images", go_to)
     solar_prerequisite_16 = ui.prerequisite(mo, "Go to Solar data and click Load the solar dataset to put the images back in memory.", "data", go_to)
     if not _parent:
@@ -1175,7 +1183,7 @@ def _(digest, evidence_editor, get_feedback, get_lab, get_step, go_to, mo, next_
     solar_next_step_17 = ui.next_step(mo, "Next: freeze and evaluate", "final", go_to)
     _parts += [ui.evidence(mo, _s, stage_ids=[row["id"] for row in (_proposal, _composition) if row], question="Open the proposal in Agent Lens. Find the validation score and code sent to the agent, then compare its explanation with the changed lines below. What does the edit try to fix?"), ui.branch_workbench(mo, _s, key="solar-research"), solar_next_step_17]
     mo.vstack(_parts)
-    return (research_button, research_note, solar_next_step_17, solar_prerequisite_15, solar_prerequisite_16,)
+    return (fleet_probe_button, research_button, research_note, solar_next_step_17, solar_prerequisite_15, solar_prerequisite_16,)
 
 
 # workshop-cell: solar_autoresearch/action/research_button
@@ -1217,7 +1225,7 @@ def _(choose_adoption, evidence_editor, get_lab, mo, next_research_action, refre
             _executed = {"stage_id": _failed[-1]["id"] if _failed else None, "source": _candidate["source"], "config": _parent["config"], "split": "validation", "errors": [str(_error)], "metrics": {}}
         with _s.stage(_prefix + _phase, inputs={"candidate_fingerprint": _candidate["fingerprint"]}) as _stage:
             if _stage.needs_run:
-                _stage.record({**_executed, "title": _candidate["title"], "rationale": _candidate["rationale"]})
+                _stage.record({**_executed, "title": _candidate["title"], "rationale": _candidate["rationale"], "fork_from_stage": _parent.get("stage_id"), "frontier_branch": "composed" if _is_composition else "branch-" + "AB"[_index]})
     elif _phase == "probe-done":
         mo.stop(not research_note.value.strip(), mo.md("In the review note, compare A and B using their validation errors or recorded failures."))
         _probes = [teaching.saved(_s, _prefix + "probe-result-" + str(index))["result"] for index in (0, 1)]
@@ -1239,6 +1247,30 @@ def _(choose_adoption, evidence_editor, get_lab, mo, next_research_action, refre
             if _stage.needs_run:
                 _stage.record({"adopted": _adopted, "decision": _decision, "retained_parent": _adopted is _parent, "lesson": _decision.get("lesson"), "limits": _decision.get("limits"), "participant_note": research_note.value, "execution_error": _executed.get("errors")})
     _s.checkpoint("research" if next_research_action(_s)[1] == "done" else _prefix + _phase)
+    refresh_saved()
+    return
+
+
+# workshop-cell: solar_autoresearch/action/fleet_probe_button
+@app.cell
+def _(fleet_probe_button, get_lab, mo, next_research_action, refresh_saved, research, run_training, teaching):
+    mo.stop(not fleet_probe_button.value)
+    _s = get_lab()["session"]
+    _number, _, _ = next_research_action(_s)
+    _prefix = f"images/round-{_number}/"
+    _prior = teaching.saved(_s, "images/round-1/adopt") if _number == 2 else None
+    _parent = get_lab()["manual"] if _number == 1 else {**_prior["result"]["adopted"], "lessons": [{"lesson": _prior["result"].get("lesson"), "limits": _prior["result"].get("limits")}]}
+    _metric_source = _s.get_draft("solar/image-metric", teaching.IMAGE_METRIC_SOLUTION)
+    teaching.check_image_metric(_metric_source)
+    _candidates = teaching.saved(_s, _prefix + "propose")["result"]["candidates"]
+    research.probe_frontier_fleet(
+        _s,
+        _number,
+        _parent,
+        _candidates,
+        lambda probe_name, cand_src, cfg: run_training(_s, probe_name, cand_src, get_lab()["images"], cfg, get_lab()["dataset"], _metric_source),
+    )
+    _s.checkpoint(_prefix + "probe-result-1")
     refresh_saved()
     return
 
@@ -1381,7 +1413,7 @@ def _(export_trace, get_lab, instrument_tool, mo, publish_comparison, refresh_sa
     return
 
 
-# workshop-cell: solar_autoresearch/display/80
+# workshop-cell: solar_autoresearch/display/81
 @app.cell(hide_code=True)
 def _(get_lab, get_step, mo, teaching, ui):
     mo.stop(get_step() != "final")
@@ -1406,7 +1438,7 @@ def _(get_lab, get_step, mo, teaching, ui):
     return
 
 
-# workshop-cell: solar_autoresearch/display/81
+# workshop-cell: solar_autoresearch/display/82
 @app.cell(hide_code=True)
 def _(get_lab, get_step, mo, np, teaching, ui, views):
     mo.stop(get_step() != "final")

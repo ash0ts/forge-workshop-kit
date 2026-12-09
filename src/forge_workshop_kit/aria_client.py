@@ -14,6 +14,7 @@ from urllib.parse import quote, unquote, urlparse
 
 import httpx
 
+from .endpoints import aria_base_url, aria_thread_url, wandb_base_url
 from .session import digest
 
 BASE_URL = 'https://wb-agent.wandb.ai'
@@ -81,20 +82,20 @@ def native_context_parts(context):
 class AriaClient:
     """Small synchronous HTTP adapter; submission returns an asynchronous handle."""
     def __init__(self, *, api_key=None, transport=None):
-        if os.getenv('WANDB_BASE_URL', 'https://api.wandb.ai').rstrip('/') != 'https://api.wandb.ai':
-            raise PermissionError('This direct ARIA path supports W&B Multi-tenant Cloud. Use your deployment’s native ARIA or the recorded activity.')
+        resolved_aria_url = aria_base_url()
+        target_wandb_url = wandb_base_url()
         try:
-            # Resolve the cloud host explicitly. A saved W&B setting for a
-            # self-hosted deployment must never supply its key to cloud ARIA.
+            # Resolve the target W&B host explicitly. A saved W&B setting for a
+            # Dedicated deployment is never sent to multi-tenant cloud ARIA.
             key = api_key or os.getenv('WANDB_API_KEY')
             if not key:
                 import wandb
-                key = wandb.Api(overrides={'base_url': 'https://api.wandb.ai'}).api_key
+                key = wandb.Api(overrides={'base_url': target_wandb_url}).api_key
             if not key:
-                raise PermissionError('No cloud credentials available.')
+                raise PermissionError('No credentials available for target deployment.')
         except Exception as error:
             raise PermissionError('Forge authentication is unavailable. Sign in again, then explicitly start ARIA, or use the recording.') from error
-        self.http = httpx.Client(base_url=BASE_URL, transport=transport,
+        self.http = httpx.Client(base_url=resolved_aria_url, transport=transport,
             headers={'Authorization': 'Bearer ' + key, 'Accept': 'application/json',
                      'Accept-Encoding': 'identity', 'Content-Type': 'application/json'},
             timeout=httpx.Timeout(15, connect=5), follow_redirects=False)
@@ -172,7 +173,7 @@ def _snapshot(turn, receipt):
         if latest:
             break
     return {**receipt, 'status': turn['state'], 'turn_id': turn['id'], 'thread_id': thread,
-        'conversation_url': 'https://forge.coreweave.com/aria/threads/' + quote(thread, safe=''),
+        'conversation_url': aria_thread_url(thread),
         'latest_response': latest[:120_000], 'response_truncated': len(latest) > 120_000,
         'needs_attention': bool(turn.get('permission_requests') or turn.get('agent_questions')),
         'updated_at': time.time(), 'error': None, 'last_check_error': None,

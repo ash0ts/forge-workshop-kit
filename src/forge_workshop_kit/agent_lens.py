@@ -6,19 +6,27 @@ from urllib.parse import quote
 
 import httpx
 
+from .endpoints import (
+    agent_lens_api_base_url,
+    agent_lens_conversation_url,
+    agent_lens_tag_url,
+    trace_server_base_url,
+)
 from .publication import credentials
 from .session import digest
 
 
 class LensClient:
-    """Project-scoped API used by the native Tags and Insights screens."""
+    """Project-scoped API used by the native Tags, Insights, and Server Aggregation screens."""
 
     def __init__(self, project, *, transport=None, api_key=None):
         pieces = project.split('/')
         if len(pieces) != 2 or not all(pieces):
             raise ValueError('Use an entity/project destination.')
         self.project = project
-        self.http = httpx.Client(base_url='https://forge.coreweave.com/api/pulse/',
+        self._api_key = api_key
+        self._transport = transport
+        self.http = httpx.Client(base_url=agent_lens_api_base_url(),
             headers={'Authorization': 'Bearer ' + (api_key or credentials()),
                      'x-wandb-entity': pieces[0], 'x-wandb-project': pieces[1]},
             transport=transport, timeout=60)
@@ -59,6 +67,54 @@ class LensClient:
         return {'weeks': self._request('GET', 'insights/latest-week'),
                 'clustering': self._request('GET', 'insights/clustering-status')}
 
+    def insights_breakdowns(self, *, week_start=None, agent_name=None):
+        """Query server-clustered Agent Lens Insights breakdowns without downloading raw turns."""
+        params = {}
+        if week_start:
+            params['week_start'] = week_start
+        if agent_name:
+            params['agent_name'] = agent_name
+        return self._request('GET', 'insights/category-breakdowns', params=params or None) or []
+
+    def insights_example_turns(self, category_id, *, limit=10):
+        if not str(category_id).strip():
+            raise ValueError('Provide a non-empty Insights category_id.')
+        return self._request(
+            'GET',
+            'insights/categories/' + quote(str(category_id), safe='') + '/example-turns',
+            params={'limit': min(max(int(limit), 1), 50)},
+        ) or []
+
+    def diagnose_health(self, *, conversation_id=None, trace_id=None):
+        """Call native GET /api/pulse/instrumentation/health for server-side span rule verification."""
+        params = {}
+        if conversation_id:
+            params['conversation_id'] = conversation_id
+        if trace_id:
+            params['trace_id'] = trace_id
+        return self._request('GET', 'instrumentation/health', params=params or None)
+
+    def span_stats(self, *, agent_name=None, start_time=None, end_time=None, granularity_seconds=3600):
+        """Fetch server-side p50/p95/p99 latency, token, and error aggregations from trace-server."""
+        key = self._api_key or credentials()
+        payload = {'project_id': self.project, 'granularity': int(granularity_seconds)}
+        if agent_name:
+            payload['agent_name'] = agent_name
+        if start_time:
+            payload['start_time'] = start_time
+        if end_time:
+            payload['end_time'] = end_time
+        with httpx.Client(timeout=30, transport=self._transport) as stats_http:
+            response = stats_http.post(
+                trace_server_base_url() + '/agents/spans/stats',
+                auth=('api', key),
+                json=payload,
+            )
+        if response.status_code in (401, 403):
+            raise PermissionError(f'Trace stats access denied ({response.status_code}) for {self.project}.')
+        response.raise_for_status()
+        return response.json()
+
     def test(self, tag_id, example_id, criteria):
         return self._request('POST', 'tags/' + quote(tag_id, safe='') + '/test',
             params={'example_id': example_id}, json={'criteria': criteria})
@@ -80,7 +136,7 @@ def save_tag_snapshot(session, tag_id, agent_name, require_enabled=False, *, cli
             raise ValueError('Enable Apply with AI for this workshop agent before sending the monitoring batch.')
         snapshot = {**row, 'definition_fingerprint': digest(tag_definition(row)),
             'read_at': time.time(), 'project': session.project,
-            'url': f'https://forge.coreweave.com/agent-lens/{session.project}/tags/{quote(tag_id, safe="")}'}
+            'url': agent_lens_tag_url(session.project, tag_id)}
         with session.transaction() as state:
             snapshots = state.setdefault('native_tag_snapshots', {})
             frozen = snapshots.get('frozen')
@@ -116,7 +172,7 @@ def read_monitoring(session, tag_id, conversation_ids, agent_name, *, client=Non
                 'explanation': 'Native AI assignment observed.' if matches else
                     'No AI assignment observed. It may be pending or a completed no-match; this API does not distinguish them.',
                 'assignments': matches,
-                'url': f'https://forge.coreweave.com/agent-lens/{session.project}/conversations/{conversation_id}'})
+                'url': agent_lens_conversation_url(session.project, conversation_id)})
         result = {'rows': rows, 'tag_id': tag_id, 'read_at': time.time(),
             'processing_coverage': None, 'cost_usd': None,
             'native_billing': 'Native tag judging is outside the notebook inference allowance.'}

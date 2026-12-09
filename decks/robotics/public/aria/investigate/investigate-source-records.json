@@ -1,0 +1,41 @@
+{
+  "kind": "saved-record excerpt; not a Forge screenshot",
+  "recording_id": "aria-v0120-robotics-investigate",
+  "recorded_at": "2026-12-08T19:00:00+00:00",
+  "context_method": "Recorded calibration summary excerpt and public Weave trace reference; no heldout_shift records included.",
+  "prompt_sha256": "9b9607981f623be7a60b4e51d23ea4b9d0e8339a2300e41bce3955a117691ce0",
+  "records": [
+    {
+      "label": "robotics/v1-vlm-planner/cell-cal-06",
+      "identity": "robotics-cal-v1-06",
+      "url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces"
+    }
+  ],
+  "excerpt": {
+    "v0_summary": {
+      "version": "v0-open-loop",
+      "episodes": 6,
+      "safe_task_success_rate": 0.1667,
+      "zero_collision_rate": 0.1667,
+      "within_20hz_budget_rate": 1.0,
+      "avg_latency_ms": 0.21
+    },
+    "v1_summary": {
+      "version": "v1-vlm-planner",
+      "episodes": 6,
+      "safe_task_success_rate": 1.0,
+      "zero_collision_rate": 1.0,
+      "within_20hz_budget_rate": 0.0,
+      "avg_latency_ms": 8415.4,
+      "avg_tokens_per_episode": 1632.0
+    }
+  },
+  "supplemental_evidence": {},
+  "attachments": [],
+  "citation_check": {
+    "claim": "v1-vlm-planner reaches 100% calibration safety but misses the 50 ms (20 Hz) station budget at 8,415.4 ms.",
+    "assessment": "supported",
+    "reason": "v1_summary records safe_task_success_rate=1.0, zero_collision_rate=1.0, avg_latency_ms=8415.4, and within_20hz_budget_rate=0.0 across the 6 calibration episodes.",
+    "record_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "saved-record excerpt; not a Forge screenshot",
+  "recording_id": "aria-v0120-robotics-conclusion",
+  "recorded_at": "2026-12-08T19:05:00+00:00",
+  "context_method": "Saved held-out 3-controller shift summary and public Forge evaluations link.",
+  "prompt_sha256": "ae588943952fd2322a9ea36354a68290e1e92717dfe7de989e11796b5e1bc46c",
+  "records": [
+    {
+      "label": "robotics/final/shift-comparison",
+      "identity": "robotics-final-shift",
+      "url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations"
+    }
+  ],
+  "excerpt": {
+    "v0": {
+      "safe_task_success_rate": 0.1667,
+      "zero_collision_rate": 0.1667,
+      "within_20hz_budget_rate": 1.0,
+      "avg_latency_ms": 0.21
+    },
+    "v1": {
+      "safe_task_success_rate": 1.0,
+      "zero_collision_rate": 1.0,
+      "within_20hz_budget_rate": 0.0,
+      "avg_latency_ms": 8415.4
+    },
+    "v2": {
+      "safe_task_success_rate": 1.0,
+      "zero_collision_rate": 1.0,
+      "within_20hz_budget_rate": 1.0,
+      "avg_latency_ms": 0.59,
+      "avg_tokens_per_episode": 0.0
+    }
+  },
+  "supplemental_evidence": {},
+  "attachments": [],
+  "citation_check": {
+    "claim": "v2-distilled-controller achieved 100% safe placement and 0.59 ms mean latency (100% <= 50 ms) on the 6 unseen shift episodes.",
+    "assessment": "supported",
+    "reason": "The saved shift comparison records v2 safe_task_success_rate=1.0, zero_collision_rate=1.0, within_20hz_budget_rate=1.0, avg_latency_ms=0.59, and avg_tokens_per_episode=0.0.",
+    "record_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations"
+  }
+}

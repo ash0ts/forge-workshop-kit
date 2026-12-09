@@ -1,6 +1,6 @@
 # Run a Forge workshop
 
-Pick one workshop for the audience, then choose a recorded demonstration or a hands-on pilot. You do not need to teach all six. A demonstration follows saved code and results; a pilot asks each participant to download the notebook, run an exercise locally, and inspect the result in their own Forge project.
+Pick one workshop for the audience, then choose a recorded demonstration, a 90-minute mini session, or a full hands-on pilot. You do not need to teach all seven. A demonstration follows saved code and results; a pilot asks each participant to download the notebook, run an exercise locally, and inspect the result in their own Forge project.
 
 **The full workshops are technical previews.** Complete the external-account and participant checks in [current status](../next-up.md) before scheduling a class. The published decks and recorded examples can be used for meetings now.
 
@@ -8,14 +8,15 @@ Pick one workshop for the audience, then choose a recorded demonstration or a ha
 
 | Workshop | Teach this decision | Full session | Quick running guide |
 | --- | --- | --- | --- |
-| Pending | Did a harness edit change the agent's behavior or improve the account outcome? | 4 hours | [Run Pending](run-pending.md) |
-| Solar | Does a research-code change beat the existing forecast on the same observations? | 6 hours | [Run Solar](run-solar.md) |
-| Routing | Which requests should we route, and does the released classifier reproduce its predictions? | 5½ hours | [Run Routing](run-routing.md) |
+| Pending | Did a harness edit change the agent's behavior or improve the account outcome? | 4 hours | [Run Pending](run-pending.md) · [Mini (90m)](run-pending-mini.md) |
+| Solar | Does a research-code change beat the existing forecast on the same observations? | 6 hours | [Run Solar](run-solar.md) · [Quant Alpha Mini (90m)](run-quant-alpha-mini.md) |
+| Routing | Which requests should we route, and does the released classifier reproduce its predictions? | 5½ hours | [Run Routing](run-routing.md) · [Bio Triage Mini (90m)](run-bio-triage-mini.md) |
 | Inspection | Do local image features or additional labels reduce defects we miss? | 4 hours | [Run Inspection](run-inspection.md) |
 | Transit | Do separately built components work together, and did a saved lesson help? | 6 hours | [Run Transit](run-transit.md) |
 | Airline | Does the monitoring rule catch the booking mistakes we care about? | 6 hours | [Run Airline](run-airline_monitoring.md) |
+| Robotics | Does a distilled controller clear workcell obstacles and fragile-force limits inside a 20 Hz tick? | 3½ hours | [Run Robotics](run-robotics.md) · [Mini (90m)](run-robotics-rollout-mini.md) |
 
-All assume basic Python. The durations include explanations, coding, and breaks. For a short meeting, choose the guide’s recorded demo. The [workshop overview](workshop-overview.md) introduces the collection and its product connections.
+All assume basic Python. The durations include explanations, coding, and breaks. Standard mode (`WORKSHOP_ENABLE_CES=0`) publishes comparisons to Weave-backed `EvalTables` and works on every writable project; if your room has `evaluation_studio` enabled and you want CoreWeave Evaluation Studio side-by-side runs too, check the Setup add-on box or export `WORKSHOP_ENABLE_CES=1`. For a short meeting, choose the guide’s recorded demo. The [workshop overview](workshop-overview.md) introduces the collection and its product connections.
 
 ## Prepare the room
 

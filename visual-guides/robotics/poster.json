@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "poster",
+  "title": "Recover stalled robot picks and distill a 20 Hz edge policy",
+  "eyebrow": "07 / Embodied robotics workcell",
+  "question": "What will you learn?",
+  "summary": "A 6-DOF tabletop kitting arm clips a 140 mm bin wall and crushes fragile 8 N glass vials on default open-loop picks, while a VLM planner stalls the 20 Hz control loop for 8 seconds. Trace simulated recoveries, curate teleop demos, and distill a sub-millisecond edge policy.",
+  "kind": "poster",
+  "provenance": "illustrative",
+  "source_links": [
+    {
+      "label": "Implementation",
+      "url": "https://github.com/ash0ts/forge-workshop-kit/blob/main/src/forge_workshop_kit/robotics_rollout/planner.py"
+    },
+    {
+      "label": "Worked example and recorded outcomes",
+      "url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/reports/Robotics-workcell-recovery-%C2%B7-55-minute-mini-workshop:-243f48ab--VmlldzoxODQyMzk0Nw=="
+    }
+  ],
+  "steps": [],
+  "states": [
+    {
+      "id": "complete",
+      "label": "Complete view",
+      "visible": [],
+      "focus": [],
+      "caption": "What will you learn?"
+    }
+  ],
+  "poster": {
+    "situation": "A 6-DOF tabletop kitting arm clips a 140 mm supply-bin wall and cracks 8 N glass vials with fixed open-loop picks (v0), while a cloud VLM + simulator teacher (v1) solves 100% of picks safely at the cost of 8-second stalls. Curate leader-arm teleop demos and distill a <1 ms local edge policy (v2) that runs inside a single 20 Hz robot tick.",
+    "outcomes": [
+      "Enforce trajectory-wide collision, slip, and material-force bounds before arm motion.",
+      "Trace sim-in-the-loop VLM recovery spans while stripping raw wrist-camera RGB and CAD bytes.",
+      "Curate noisy so101_leader teleop demos, distill a <1 ms 20 Hz policy, and gate W&B Registry promotion on unseen shift picks."
+    ],
+    "duration": "3½ hours (plus 55m mini lab)",
+    "prerequisites": "Read basic Python; runs on laptop CPU + Forge Inference.",
+    "dataset": "24 deterministic 6-DOF tabletop kitting episodes (calibration, teleop_distill, heldout_shift)",
+    "forge": [
+      {
+        "name": "Traces & Agent Lens",
+        "action": "Inspect inspect -> simulate -> commit recovery spans and 1.3 KB server rollups."
+      },
+      {
+        "name": "EvalTables",
+        "action": "Compare v0 crash vs v1 VLM teacher vs v2 distilled policy on unseen shift picks."
+      },
+      {
+        "name": "Registry & Reports",
+        "action": "Promote immutable :vN edge controller bundles with rollback pointers."
+      }
+    ],
+    "cta": {
+      "label": "Read the example, then get the notebook",
+      "url": "https://ash0ts.github.io/forge-workshop-kit/packet/start/robotics.html",
+      "display_url": "ash0ts.github.io/forge-workshop-kit/packet/start/robotics.html"
+    },
+    "hero": "hero.svg"
+  }
+}

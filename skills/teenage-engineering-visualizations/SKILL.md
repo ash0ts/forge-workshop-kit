@@ -45,8 +45,9 @@ Use a transformation only when an operation's output feeds the next operation. S
 2. Make its structure visible. Show which parts contain, connect to, index, or replace other parts. Give leader lines precise endpoints.
 3. Enlarge the part being operated on. Keep enough of the parent drawing visible to locate that detail.
 4. Show the input, operation, and resulting state using the same example values. Put the relevant code beside that change.
-5. Reveal one meaningful change at a time. Back reconstructs the preceding state; stable geometry lets the reader see the difference.
-6. Add short captions, matching callout numbers, and sources. The drawing should still explain the relationship when the paragraphs are covered.
+5. When a system acts on a physical, perceptual, or operational boundary, pair the raw input or observation view (showing any redaction or operating window) with a structural view that makes the failure boundary visible, and draw hard operating budgets (latency, cost, memory, or error ceilings) as shaded pass/fail zones on comparison charts rather than bare axis numbers.
+6. Reveal one meaningful change at a time. Back reconstructs the preceding state; stable geometry lets the reader see the difference.
+7. Add short captions, matching callout numbers, and sources. The drawing should still explain the relationship when the paragraphs are covered.
 
 Use original line drawings, actual observations, and unchanged screenshot originals. Put annotations in a separate layer. Do not cover the field being explained. A screenshot is evidence of a recorded screen, not a substitute for explaining the mechanism.
 

@@ -1,0 +1,10 @@
+{
+  "name": "robotics-rollout-mini-workshop-kit-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --port 3080",
+    "build": "slidev build",
+    "export": "slidev export --output forge-workshop-robotics-rollout-mini-slides.pdf --wait 2000"
+  }
+}

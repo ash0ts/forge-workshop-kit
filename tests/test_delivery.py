@@ -79,7 +79,11 @@ def test_library_tour_is_visible_without_opening_another_page(tmp_path):
     sources = page.attributes("source")
     assert any(row.get("src", "").endswith("/forge-workshops-narrated-captioned.mp4") for row in sources)
     assert any(row.get("href") == "walkthrough/" for row in page.attributes("a"))
+    assert any(row.get("href") == "llms.txt" for row in page.attributes("a"))
     assert (tmp_path / "walkthrough/index.html").is_file()
+    assert (tmp_path / "llms.txt").is_file()
+    assert (tmp_path / "skills/forge-agent-loop/SKILL.md").is_file()
+    assert "coreweave.forge.agentlens" in (tmp_path / "llms.txt").read_text(encoding="utf-8")
     # Reserve poster height before lazy loading so QR anchor targets do not move.
     assert all(row.get("width") == "1200" and row.get("height") == "1500"
                for row in page.attributes("img"))
@@ -127,13 +131,17 @@ def test_current_notebook_start_pages_use_saved_files_and_version_the_hosted_opt
         assert 'wandb login --host https://api.wandb.ai --verify' in source
         visible_intro = source.split('<details>', 1)[0]
         assert f'href="../notebooks/{notebook.name}" download' in source
-        assert report["hosted_notebook_url"] in visible_intro
         assert 'v0.12.0' in source
-        assert 'v0.11.1' in visible_intro
-        assert 'id="forge-copy"' in source
-        assert 'Copy to project' in source
-        assert 'latest signed-in and anonymous checks could not open them' in source
-        assert report["hosted_notebook_url"].startswith('https://forge.coreweave.com/notebooks/')
+        if report.get("hosted_notebook_url"):
+            assert report["hosted_notebook_url"] in visible_intro
+            assert 'v0.11.1' in visible_intro
+            assert 'id="forge-copy"' in source
+            assert 'Copy to project' in source
+            assert 'latest signed-in and anonymous checks could not open them' in source
+            assert report["hosted_notebook_url"].startswith('https://forge.coreweave.com/notebooks/')
+        else:
+            assert 'v0.11.1' not in source
+            assert 'supports notebook import' in source
         assert report["notebook_url"] not in source
         assert '.workshop/' in source
         assert '<strong>Run all</strong>' in source

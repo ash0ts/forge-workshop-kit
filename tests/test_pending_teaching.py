@@ -305,3 +305,28 @@ def test_optional_candidate_reasoning_does_not_enter_editor_inputs():
     assert 'pending_my_reason' not in action
     assert 'editor_decision(_s,_number,"compose",_parent,_probes,' in action
     assert 'my-comparison' not in action
+
+
+def test_efficiency_summary_breaks_score_ties_on_tokens_and_tool_calls(tmp_path):
+    s = WorkshopSession('user/project', 'teaching', state_dir=tmp_path)
+    with s.transaction() as state:
+        state['requests']['st-start/0'] = {
+            'id': 'st-start/0',
+            'ended_at': 10,
+            'response': {'usage': {'prompt_tokens': 200, 'completion_tokens': 40}},
+        }
+        state['requests']['st-agent/0'] = {
+            'id': 'st-agent/0',
+            'ended_at': 12,
+            'response': {'usage': {'prompt_tokens': 520, 'completion_tokens': 110}},
+        }
+    runs = {
+        'starting': [{'stage_id': 'st-start', 'scores': {'task_success': True}, 'events': [{'id': '1'}, {'id': '2'}]}],
+        'agent': [{'stage_id': 'st-agent', 'scores': {'task_success': True}, 'events': [{'id': '1'}, {'id': '2'}, {'id': '3'}, {'id': '4'}]}],
+    }
+    eff = teaching.efficiency_summary(runs, s)
+    assert eff['winner'] == 'starting'
+    assert 'Tie on task score' in eff['verdict']
+    assert eff['versions']['starting']['tokens_per_passed_case'] == 240.0
+    assert eff['versions']['agent']['tokens_per_passed_case'] == 630.0
+

@@ -1,0 +1,8 @@
+{
+  "workshop": "robotics_rollout_mini",
+  "parent_workshop": "robotics",
+  "short_url": "https://utm.io/uuIaS",
+  "destination": "https://ash0ts.github.io/forge-workshop-kit/packet/start/mini-robotics-rollout.html",
+  "closing_key": "workshop-take-home",
+  "qr_asset": "public/images/workshop-qr.svg"
+}

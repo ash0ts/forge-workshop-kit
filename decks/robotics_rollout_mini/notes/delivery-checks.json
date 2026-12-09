@@ -1,0 +1,152 @@
+{
+  "source_sha256": "28c11872346217bc28f98005457405f7cf42c1c68865ffd0941832f9c39469e3",
+  "preflight_only": false,
+  "slides_checked": 15,
+  "expected_slides": 15,
+  "titles": [
+    {
+      "number": 1,
+      "key": "opening",
+      "title": "Why fast robot picks crash — and why smart VLM picks stall the line."
+    },
+    {
+      "number": 2,
+      "key": "five-step-arc",
+      "title": "Five steps from crashing picks (v0) to a 20 Hz distilled policy (v2)"
+    },
+    {
+      "number": 3,
+      "key": "step1-workcell",
+      "title": "Step 1 · Inspect the wrist-camera view and station privacy boundary"
+    },
+    {
+      "number": 4,
+      "key": "safety-vs-placement",
+      "title": "Why endpoint-only accuracy lets broken robot policies ship"
+    },
+    {
+      "number": 5,
+      "key": "agent-lens-spans",
+      "title": "What Weave & Agent Lens record on every robot pick"
+    },
+    {
+      "number": 6,
+      "key": "step2-observe",
+      "title": "Step 2 · Watch v0 crash (17% safe) and v1 VLM recover (100% safe, 8s)"
+    },
+    {
+      "number": 7,
+      "key": "server-rollups",
+      "title": "Query 1.3 KB server rollups instead of 312 KB camera bag dumps"
+    },
+    {
+      "number": 8,
+      "key": "latency-wall",
+      "title": "The 3-stage robotics progression: v0 → v1 → v2"
+    },
+    {
+      "number": 9,
+      "key": "step3-explorer",
+      "title": "Step 3 · Inspect red v0 collisions vs amber v1 arcs in the Explorer"
+    },
+    {
+      "number": 10,
+      "key": "teleop-distillation",
+      "title": "Distill leader-arm teleop demos + VLM teacher trajectories"
+    },
+    {
+      "number": 11,
+      "key": "failure-clusters",
+      "title": "How the two Step 4 sliders shape physical recovery behavior"
+    },
+    {
+      "number": 12,
+      "key": "step4-distill",
+      "title": "Step 4 · Distill v2-distilled-controller into the upper-left 20 Hz zone"
+    },
+    {
+      "number": 13,
+      "key": "shift-release-gate",
+      "title": "Three-way shift gate in Forge EvalTables + W&B Registry"
+    },
+    {
+      "number": 14,
+      "key": "step5-release",
+      "title": "Step 5 · Evaluate v0 vs v1 vs v2 on unseen shift picks & promote"
+    },
+    {
+      "number": 15,
+      "key": "workshop-take-home",
+      "title": "Take home the 55m mini lab or run the full 3½-hour flagship workshop"
+    }
+  ],
+  "click_states": [
+    {
+      "slide": 1,
+      "click": 0
+    },
+    {
+      "slide": 2,
+      "click": 0
+    },
+    {
+      "slide": 3,
+      "click": 0
+    },
+    {
+      "slide": 4,
+      "click": 0
+    },
+    {
+      "slide": 5,
+      "click": 0
+    },
+    {
+      "slide": 6,
+      "click": 0
+    },
+    {
+      "slide": 7,
+      "click": 0
+    },
+    {
+      "slide": 8,
+      "click": 0
+    },
+    {
+      "slide": 9,
+      "click": 0
+    },
+    {
+      "slide": 10,
+      "click": 0
+    },
+    {
+      "slide": 11,
+      "click": 0
+    },
+    {
+      "slide": 12,
+      "click": 0
+    },
+    {
+      "slide": 13,
+      "click": 0
+    },
+    {
+      "slide": 14,
+      "click": 0
+    },
+    {
+      "slide": 15,
+      "click": 0
+    }
+  ],
+  "issues": [],
+  "console_errors": [],
+  "failed_responses": [],
+  "answers": [],
+  "routes_checked": 63,
+  "recording_links_checked": 0,
+  "presenter_notes": true
+}

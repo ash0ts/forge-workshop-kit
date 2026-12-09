@@ -1,0 +1,369 @@
+{
+  "url": "http://127.0.0.1:3193/",
+  "slug": "robotics-workcell-recovery-walkthrough",
+  "label": "Robotics Workcell Recovery · End-to-End Forge Walkthrough",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "capture_fps": 30,
+  "page_zoom": 1.06,
+  "chapter_pill": {
+    "top": "auto",
+    "bottom": "28px",
+    "left": "24px"
+  },
+  "accent": "#237a6c",
+  "ink": "#163c43",
+  "font": "\"IBM Plex Sans\", ui-sans-serif, system-ui, sans-serif",
+  "serve": {
+    "command": "uv run --all-extras marimo run notebooks/robotics_rollout_mini.py --headless --port 3193 --no-token",
+    "cwd": "../../..",
+    "env": {
+      "WORKSHOP_PROJECT": "fc-demo-2026/robotics-rollout-mini-dec2026",
+      "WORKSHOP_STATE_DIR": "/tmp/forge-walkthrough-state",
+      "WANDB_DIR": "/tmp/forge-wandb-tmp"
+    },
+    "ready_ms": 45000
+  },
+  "auth": {
+    "state": "/tmp/forge-walkthrough-consent.json",
+    "login_url": "https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/traces",
+    "ready_url_includes": "/robotics-rollout-mini-dec2026"
+  },
+  "steps": [
+    {
+      "wait_for": "svg[aria-label=\"Simulated overhead wrist-camera view and gripper force gauge\"]",
+      "timeout": 30000
+    },
+    {
+      "eval": "(() => { const s = document.createElement('style'); s.textContent = '#__wt-ring { box-shadow: 0 0 0 5px rgba(35,122,108,.24), 0 8px 24px rgba(15,18,34,.14) !important; } #onetrust-consent-sdk { display: none !important; }'; document.documentElement.appendChild(s); })()"
+    },
+    {
+      "chapter": "1 · Inspect the 6-DOF tabletop kitting scene & privacy boundary",
+      "tag": "1 · Workcell Scene",
+      "question": "Why does a fast 20 Hz robot pick crash — and how do we distill a safe VLM teacher below 1 ms?",
+      "caption": "A 6-DOF arm picks parts from a 140 mm bin into an assembly tray at 20 Hz.",
+      "ms": 2000
+    },
+    {
+      "eval": "document.querySelector('svg[aria-label=\"Simulated overhead wrist-camera view and gripper force gauge\"]')?.scrollIntoView({ behavior: 'instant', block: 'center' })"
+    },
+    {
+      "wait": 350
+    },
+    {
+      "callout": "svg[aria-label=\"Simulated overhead wrist-camera view and gripper force gauge\"]",
+      "caption": "",
+      "text": "<b>v0-open-loop (0.12 ms)</b> clamps at <b>12.5 N</b> — crushing this fragile <b>8 N glass vial</b>.",
+      "ms": 3100
+    },
+    {
+      "eval": "(() => { const sel = document.querySelector('select'); if (sel) { sel.selectedIndex = 2; sel.dispatchEvent(new Event('change', { bubbles: true })); } })()"
+    },
+    {
+      "caption": "Switch to a bin-corner pick to inspect the 6-DOF trajectory side view.",
+      "ms": 1700
+    },
+    {
+      "callout": "svg[aria-label=\"6-DOF robot workcell side view showing v0 crash versus safe recovery trajectory\"]",
+      "caption": "",
+      "text": "Red <b>v0</b> clips the <b>140 mm bin wall</b>; green recovery lifts to <b>196 mm</b> before crossing.",
+      "ms": 3100
+    },
+    {
+      "click": "role=checkbox",
+      "caption": "Toggle the station privacy boundary to scrub raw camera RGB blobs and CAD URIs.",
+      "ms": 1900
+    },
+    {
+      "still": "step1-wrist-cam-and-workcell",
+      "caption": "Raw wrist-camera frames stay on the station; only 248 B pose telemetry is exported.",
+      "ms": 700
+    },
+    {
+      "scroll": "role=button[name=\"Connect project, verify camera-blob redaction & run isolated 20 Hz rollout check\"]",
+      "ms": 350
+    },
+    {
+      "click": "role=button[name=\"Connect project, verify camera-blob redaction & run isolated 20 Hz rollout check\"]",
+      "caption": "Connect the Forge project and verify 20 Hz kinematics in an isolated subprocess.",
+      "ready": "section[aria-label=\"Step 1 · Workcell connected and simulator isolated\"]",
+      "arrival_caption": "Project connected and credential-free 20 Hz kinematic rollout verified.",
+      "timeout": 30000,
+      "ms": 1500
+    },
+    {
+      "eval": "document.querySelector('section[aria-label=\"Step 1 · Workcell connected and simulator isolated\"]')?.scrollIntoView({ behavior: 'instant', block: 'center' })"
+    },
+    {
+      "wait": 350
+    },
+    {
+      "callout": "section[aria-label=\"Step 1 · Workcell connected and simulator isolated\"]",
+      "caption": "",
+      "text": "<b>Credential isolation: Yes</b> — subprocess kinematics verified with <b>0.0 mm</b> slot error.",
+      "ms": 2600
+    },
+    {
+      "chapter": "2 · Compare fast blind picks (v0) against the VLM teacher (v1)",
+      "tag": "2 · v0 Crash vs v1 VLM"
+    },
+    {
+      "click": "role=button[name=\"Continue: Compare v0 crash vs v1 VLM teacher →\"]",
+      "ready": "role=button[name=\"Check my safety envelope locally (free, 0 tokens)\"]",
+      "arrival_caption": "Step 2 checks collision and force rules, then compares v0 against v1.",
+      "timeout": 15000,
+      "ms": 1300
+    },
+    {
+      "click": "role=button[name=\"Check my safety envelope locally (free, 0 tokens)\"]",
+      "caption": "Verify the safety envelope catches wall clips and glass crushes for zero tokens.",
+      "ready": "section[aria-label=\"Local safety envelope check\"]",
+      "arrival_caption": "Safety envelope verified locally across nominal, collision, and crush cases.",
+      "timeout": 15000,
+      "ms": 1400
+    },
+    {
+      "click": "role=button[name=\"Compare fast v0-open-loop vs v1-vlm-planner teacher across all 6 calibration picks\"]",
+      "caption": "Run both v0-open-loop and the v1-vlm-planner teacher across all six picks.",
+      "ready": "section[aria-label=\"Step 2 · Fast Blind Pick (v0) vs Slow Safe VLM Teacher (v1)\"]",
+      "arrival_caption": "v0 crashes on 5/6 picks in 0.12 ms; v1 solves 6/6 safely at ~10 s.",
+      "timeout": 30000,
+      "ms": 1500
+    },
+    {
+      "eval": "document.querySelector('section[aria-label=\"Step 2 · Fast Blind Pick (v0) vs Slow Safe VLM Teacher (v1)\"]')?.scrollIntoView({ behavior: 'instant', block: 'start' })"
+    },
+    {
+      "wait": 400
+    },
+    {
+      "callout": "section[aria-label=\"Step 2 · Fast Blind Pick (v0) vs Slow Safe VLM Teacher (v1)\"]",
+      "caption": "",
+      "text": "<b>v0-open-loop:</b> 17% safe (0.12 ms) · <b>v1-vlm-planner:</b> 100% safe, but <b>~10 s</b> stalls 20 Hz.",
+      "ms": 3200
+    },
+    {
+      "still": "step2-v0-vs-v1-table",
+      "caption": "v0 fits 20 Hz but crashes hardware; v1 is 100% safe but misses 160+ ticks.",
+      "ms": 600
+    },
+    {
+      "chapter": "3 · Visualize red v0 crashes vs amber v1 arcs and the 50 ms wall",
+      "tag": "3 · 3-Stage Explorer"
+    },
+    {
+      "scroll": "role=button[name=\"Continue: Visualize red v0 crashes vs amber v1 paths →\"]",
+      "ms": 350
+    },
+    {
+      "click": "role=button[name=\"Continue: Visualize red v0 crashes vs amber v1 paths →\"]",
+      "ready": "role=button[name=\"Query server-side span stats & render Workcell Trajectory + 20 Hz Explorer\"]",
+      "arrival_caption": "Step 3 queries compact 1.3 KB server rollups instead of 312 KB camera dumps.",
+      "timeout": 15000,
+      "ms": 1300
+    },
+    {
+      "click": "role=button[name=\"Query server-side span stats & render Workcell Trajectory + 20 Hz Explorer\"]",
+      "caption": "Render the 6-DOF Workcell Cross-Section and 20 Hz Control-Loop Gate.",
+      "ready": "svg[aria-label=\"Workcell X-Z trajectory cross-section\"]",
+      "arrival_caption": "Red v0 paths slam into the bin wall; amber v1 clears obstacles outside 50 ms.",
+      "timeout": 20000,
+      "ms": 1400
+    },
+    {
+      "eval": "document.querySelector('svg[aria-label=\"Workcell X-Z trajectory cross-section\"]')?.scrollIntoView({ behavior: 'instant', block: 'center' })"
+    },
+    {
+      "wait": 450
+    },
+    {
+      "callout": "svg[aria-label=\"Workcell X-Z trajectory cross-section\"]",
+      "caption": "",
+      "text": "Red <b>v0</b> collides with the <b>140 mm wall</b> &amp; <b>180 mm post</b>; amber <b>v1</b> arcs clear both.",
+      "ms": 3000
+    },
+    {
+      "callout": "svg[aria-label=\"Control-loop latency versus safe placement rate\"]",
+      "caption": "",
+      "text": "<b>v0</b> is fast-but-unsafe (bottom-left); <b>v1</b> is safe-but-stalled at <b>~10 s</b> (top-right).",
+      "ms": 3100
+    },
+    {
+      "still": "step3-workcell-explorer-v0-v1",
+      "caption": "Neither v0 nor v1 occupies the green upper-left 20 Hz real-time zone yet.",
+      "ms": 600
+    },
+    {
+      "chapter": "4 · Distill teleop + teacher rollouts into a <1 ms 20 Hz policy",
+      "tag": "4 · Distill v2 (20 Hz)"
+    },
+    {
+      "scroll": "role=button[name=\"Continue: Distill v2 edge policy (<1 ms @ 20 Hz) →\"]",
+      "ms": 350
+    },
+    {
+      "click": "role=button[name=\"Continue: Distill v2 edge policy (<1 ms @ 20 Hz) →\"]",
+      "ready": "role=button[name=\"Distill 12 teleop + teacher demos into v2-distilled-controller & unlock 20 Hz gate\"]",
+      "arrival_caption": "Step 4 combines 12 leader-arm teleop demos with verified VLM teacher rollouts.",
+      "timeout": 15000,
+      "ms": 1300
+    },
+    {
+      "click": "role=button[name=\"Distill 12 teleop + teacher demos into v2-distilled-controller & unlock 20 Hz gate\"]",
+      "caption": "Distill v2-distilled-controller with an 18 mm clearance margin and refresh the explorer.",
+      "ready": "section[aria-label=\"Step 4 · Distilled 20 Hz edge controller ready\"]",
+      "arrival_caption": "v2-distilled-controller lands in the upper-left 20 Hz real-time zone at 0.69 ms.",
+      "timeout": 30000,
+      "ms": 1400
+    },
+    {
+      "eval": "document.querySelector('svg[aria-label=\"Control-loop latency versus safe placement rate\"]')?.scrollIntoView({ behavior: 'instant', block: 'center' })"
+    },
+    {
+      "wait": 450
+    },
+    {
+      "callout": "svg[aria-label=\"Control-loop latency versus safe placement rate\"]",
+      "caption": "",
+      "text": "<b>v2-distilled-controller</b> hits <b>100% safe</b> in <b>0.69 ms</b> (1.4% of one 50 ms tick, 0 tokens).",
+      "ms": 3300
+    },
+    {
+      "still": "step4-v2-20hz-unlocked",
+      "caption": "Dashed green v2 arcs match teacher clearance while running inside one 20 Hz tick.",
+      "ms": 600
+    },
+    {
+      "chapter": "5 · Verify v0 vs v1 vs v2 on unseen picks in CoreWeave Forge",
+      "tag": "5 · 3-Way Forge Gate"
+    },
+    {
+      "scroll": "role=button[name=\"Continue: Test v0 vs v1 vs v2 on unseen shift picks & promote :vN →\"]",
+      "ms": 350
+    },
+    {
+      "click": "role=button[name=\"Continue: Test v0 vs v1 vs v2 on unseen shift picks & promote :vN →\"]",
+      "ready": "role=button[name=\"Evaluate v0 vs v1 vs v2 on 6 unseen shift picks, promote :vN to Registry & publish Report\"]",
+      "arrival_caption": "Step 5 evaluates all three frozen controllers once on six unseen shift picks.",
+      "timeout": 15000,
+      "ms": 1300
+    },
+    {
+      "click": "role=button[name=\"Evaluate v0 vs v1 vs v2 on 6 unseen shift picks, promote :vN to Registry & publish Report\"]",
+      "caption": "Run the 3-way unseen shift evaluation, pin :v0 in Registry, and publish the Report.",
+      "ready": "section[aria-label=\"Step 5 · 3-Stage Held-Out Shift Gate, Registry & Report Complete\"]",
+      "arrival_caption": "Unseen shift passed: v2 matches 100% safety at 0.59 ms vs 8.4 s on v1.",
+      "timeout": 45000,
+      "ms": 1500
+    },
+    {
+      "eval": "document.querySelector('section[aria-label=\"Step 5 · 3-Stage Held-Out Shift Gate, Registry & Report Complete\"]')?.scrollIntoView({ behavior: 'instant', block: 'center' })"
+    },
+    {
+      "wait": 350
+    },
+    {
+      "callout": "section[aria-label=\"Step 5 · 3-Stage Held-Out Shift Gate, Registry & Report Complete\"]",
+      "caption": "",
+      "text": "Unseen shift: <b>v0 (17%)</b> → <b>v1 (100%, 8.4 s)</b> → <b>v2 (100%, 0.59 ms)</b> · pinned to <b>:v0</b>.",
+      "ms": 3100
+    },
+    {
+      "click": "a:has-text(\"Workcell Traces\")",
+      "opens": "new_tab",
+      "caption": "Open Workcell Traces in CoreWeave Forge to inspect sanitized v0, v1, and v2 spans.",
+      "ready": "button:has-text(\"Columns\")",
+      "arrival_caption": "CoreWeave Forge Traces logs every Turn, LLM, and Tool span with camera blobs scrubbed.",
+      "timeout": 45000,
+      "ms": 1600
+    },
+    {
+      "eval": "(() => { const s = document.createElement('style'); s.textContent = '#__wt-ring { box-shadow: 0 0 0 5px rgba(35,122,108,.24), 0 8px 24px rgba(15,18,34,.14) !important; } #onetrust-consent-sdk { display: none !important; }'; document.documentElement.appendChild(s); })()"
+    },
+    {
+      "wait": 2400
+    },
+    {
+      "callout": "text=\"robotics-rollout-heldout\"",
+      "caption": "",
+      "text": "<b>robotics-rollout-heldout</b> — sanitized execution and evaluation traces across all three controllers.",
+      "ms": 2900
+    },
+    {
+      "still": "forge-weave-traces",
+      "caption": "CoreWeave Forge Traces logs every Turn, LLM, and Tool span with camera blobs scrubbed.",
+      "ms": 600
+    },
+    {
+      "return_tab": true,
+      "ready": "nav[aria-label=\"Evidence links\"]",
+      "arrival_caption": "Back in Step 5, open the 3-column Held-out EvalTables comparison.",
+      "timeout": 15000,
+      "ms": 1200
+    },
+    {
+      "click": "a:has-text(\"Held-out EvalTables (v0 vs v1 vs v2)\")",
+      "opens": "new_tab",
+      "caption": "Open Held-out EvalTables in CoreWeave Forge to compare v0, v1, and v2 side by side.",
+      "ready": "text=\"decision_latency_ms\"",
+      "arrival_caption": "Forge EvalTables compares v0-open-loop, v1-vlm-planner, and v2-distilled-controller side by side.",
+      "timeout": 45000,
+      "ms": 2200
+    },
+    {
+      "eval": "(() => { const s = document.createElement('style'); s.textContent = '#__wt-ring { box-shadow: 0 0 0 5px rgba(35,122,108,.24), 0 8px 24px rgba(15,18,34,.14) !important; } #onetrust-consent-sdk { display: none !important; }'; document.documentElement.appendChild(s); })()"
+    },
+    {
+      "callout": "text=\"decision_latency_ms\"",
+      "caption": "",
+      "text": "3-way EvalTables: <b>v0</b> (83% errors) → <b>v1</b> (8,415 ms) → <b>v2</b> (<b>0 errors, 0.59 ms</b>).",
+      "ms": 3400
+    },
+    {
+      "still": "forge-heldout-3way-evaltables",
+      "caption": "Forge EvalTables compares v0-open-loop, v1-vlm-planner, and v2-distilled-controller side by side.",
+      "ms": 600
+    },
+    {
+      "return_tab": true,
+      "ready": "nav[aria-label=\"Evidence links\"]",
+      "arrival_caption": "Finally, open the shareable 3-stage Forge Report.",
+      "timeout": 15000,
+      "ms": 1200
+    },
+    {
+      "click": "a:has-text(\"Forge Report\")",
+      "opens": "new_tab",
+      "caption": "Open the published Forge Report.",
+      "ready": "text=\"What I tested\"",
+      "arrival_caption": "The Forge Report records the 3-stage shift gate, rollback pointer, and comparison charts.",
+      "timeout": 45000,
+      "ms": 1800
+    },
+    {
+      "eval": "(() => { const s = document.createElement('style'); s.textContent = '#__wt-ring { box-shadow: 0 0 0 5px rgba(35,122,108,.24), 0 8px 24px rgba(15,18,34,.14) !important; } #onetrust-consent-sdk { display: none !important; }'; document.documentElement.appendChild(s); window.scrollBy({ top: 320, behavior: 'smooth' }); })()"
+    },
+    {
+      "wait": 1200
+    },
+    {
+      "callout": "text=\"What I tested\"",
+      "caption": "",
+      "text": "Station sign-off report comparing <b>v0</b>, <b>v1</b>, and <b>v2</b> alongside pinned <b>:v0</b> artifact lineage.",
+      "ms": 3100
+    },
+    {
+      "caption": "Explore safe recoveries with a VLM teacher, then distill verified rollouts to hit 20 Hz on edge.",
+      "tone": "quiet",
+      "ms": 3200
+    },
+    {
+      "still": "forge-report-payoff",
+      "caption": "Explore safe recoveries with a VLM teacher, then distill verified rollouts to hit 20 Hz on edge.",
+      "tone": "quiet",
+      "ms": 900
+    }
+  ]
+}

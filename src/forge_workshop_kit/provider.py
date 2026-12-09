@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import time
 import httpx
+from .endpoints import inference_base_url, resolve_actor_persona
 from .publication import credentials
 from .session import digest
 
@@ -91,6 +92,7 @@ class Provider:
                     raise ProviderStop('Inference allowance exhausted. Saved work remains available.')
                 state['requests'][key] = dict(id=key, request=request, status='pending',
                     request_fingerprint=digest(request), transport_state='send_intent',
+                    actor_persona=resolve_actor_persona(getattr(self.session, 'actor_persona', None)),
                     reserved_usd=reserved, prices=PRICES, price_date=PRICE_DATE,
                     started_at=time.time(), updated_at=time.time())
             # Persist conservative send intent without rescanning previous training outputs.
@@ -103,8 +105,9 @@ class Provider:
                 raise
             response, status, headers, error = {}, None, {}, None
             ambiguous = False
+            inference_endpoint = inference_base_url() + '/v1/chat/completions'
             try:
-                answer = self.http.post('https://api.inference.wandb.ai/v1/chat/completions',
+                answer = self.http.post(inference_endpoint,
                     headers={'Authorization': 'Bearer ' + api_key, 'OpenAI-Project': self.session.project},
                     json=request)
                 status = answer.status_code

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robotics Workcell / Check our conclusion</title><style>
+:root { color-scheme:light dark; --paper:#f7f3e8; --ink:#142c32; --accent:#136b70; --line:#bec9c4; }
+@media(prefers-color-scheme:dark) { :root { --paper:#152528; --ink:#ecede3; --accent:#8cdbce; --line:#526968; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.55 system-ui,sans-serif; }
+main { max-width:1080px; margin:auto; padding:32px 28px; }
+h1 { font-size:clamp(1.8rem,4vw,3rem); line-height:1.14; margin:.5em 0; }
+h2 { font-size:1.35rem; margin-top:1.6em; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+a:focus-visible,summary:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+.notice { padding:16px 20px; border-left:5px solid var(--accent); }
+table { width:100%; border-collapse:collapse; table-layout:fixed; }
+th,td { padding:12px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:anywhere; }
+th:first-child,td:first-child { width:35%; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.6 ui-monospace,monospace; padding:18px; border:1px solid var(--line); border-radius:8px; }
+.response { white-space:pre-wrap; overflow-wrap:anywhere; padding:20px; border:1px solid var(--line); }
+img { display:block; max-width:100%; height:auto; }
+.capture-frame { position:relative; }
+.capture-box { position:absolute; border:2px solid #ffcf66; pointer-events:none; }
+.capture-box b { position:absolute; top:-1.2em; left:-2px; padding:0 6px; color:#142c32; background:#ffcf66; font:700 13px/1.4 system-ui,sans-serif; }
+small { opacity:.8; }
+@media(max-width:600px) { main { padding:20px 16px; } th,td { padding:8px 5px; font-size:15px; } }
+</style></head><body><main><h1>Robotics Workcell / Check our conclusion</h1><p class="notice"><strong>Recorded instructor investigation.</strong> These are saved instructor records, not the outcome of an unexecuted participant edit.</p><p>Saved held-out 3-controller shift summary and public Forge evaluations link.</p><p><a href="https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations">Open the actual ARIA conversation</a> · <a href="conclusion-source-records.html">Check the supplied source values offline</a></p><h2>Exact submitted prompt</h2><pre>I am checking the final release conclusion for the robotics workcell workshop. My interpretation: On the 6 unseen tabletop shift episodes, v2-distilled-controller preserved 100% collision/crush safety in &lt;1 ms on CPU (100% within 20 Hz, 0 runtime LLM tokens), matching v1-vlm-planner safety while eliminating its multi-second stall.
+Check this conclusion against the saved final shift comparison below. Analysis only.
+Records: [{&quot;stage_id&quot;:&quot;robotics-final-shift&quot;,&quot;stage_name&quot;:&quot;robotics/final/shift-comparison&quot;,&quot;trace_url&quot;:&quot;https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations&quot;}]
+Saved evidence excerpts: {&quot;v0&quot;:{&quot;safe_task_success_rate&quot;:0.1667,&quot;zero_collision_rate&quot;:0.1667,&quot;within_20hz_budget_rate&quot;:1.0,&quot;avg_latency_ms&quot;:0.21},&quot;v1&quot;:{&quot;safe_task_success_rate&quot;:1.0,&quot;zero_collision_rate&quot;:1.0,&quot;within_20hz_budget_rate&quot;:0.0,&quot;avg_latency_ms&quot;:8415.4},&quot;v2&quot;:{&quot;safe_task_success_rate&quot;:1.0,&quot;zero_collision_rate&quot;:1.0,&quot;within_20hz_budget_rate&quot;:1.0,&quot;avg_latency_ms&quot;:0.59,&quot;avg_tokens_per_episode&quot;:0.0}}
+Give one checked claim, one scope boundary, and one physical hardware pre-deployment check under 200 words.</pre><h2>Actual ARIA response</h2><div class="response">Reviewing the frozen held-out shift comparison:
+
+- **Checked claim — supported:** Across the 6 unseen `heldout_shift` episodes, `v2` (`v2-distilled-controller`) recorded `safe_task_success_rate=1.0`, `zero_collision_rate=1.0`, `within_20hz_budget_rate=1.0`, `avg_latency_ms=0.59`, and `avg_tokens_per_episode=0.0`, matching `v1` safety (`1.0`) while improving over `v0` (`0.1667`) and satisfying the 50 ms loop budget.
+
+- **Scope boundary:** These results come from a 6-episode kinematic and contact-force rollout verifier, not closed-loop camera-to-torque execution on unseen deformable parts.
+
+- **Hardware pre-deployment check:** Keep `:vN` pinned as the rollback pointer in W&amp;B Registry and run a guarded low-speed shadow shift on physical `so101_follower` hardware with hardware e-stop force limits active.</div><h2>Instructor citation check</h2><p><strong>supported:</strong> v2-distilled-controller achieved 100% safe placement and 0.59 ms mean latency (100% &lt;= 50 ms) on the 6 unseen shift episodes.</p><p>The saved shift comparison records v2 safe_task_success_rate=1.0, zero_collision_rate=1.0, within_20hz_budget_rate=1.0, avg_latency_ms=0.59, and avg_tokens_per_episode=0.0.</p><p><a href="https://forge.coreweave.com/wandb/fc-demo-2026/robotics-rollout-mini-dec2026/weave/evaluations">Open the checked record in Forge</a></p></main></body></html>

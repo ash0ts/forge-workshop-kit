@@ -15,7 +15,7 @@ import json
 import time
 import marimo as mo
 from forge_workshop_kit import WorkshopSession, setup, ui, airline, airline_teaching as teaching
-from forge_workshop_kit import aria, technical_guides
+from forge_workshop_kit import aria, endpoints, technical_guides
 from forge_workshop_kit import agent_lens, airline_calibration, airline_regression
 from forge_workshop_kit.manifest import get_workshop
 from forge_workshop_kit.session import digest
@@ -198,14 +198,16 @@ add('''
 _context = setup.project_context()
 project_input = mo.ui.text(value=_context["project"], label="Your Forge project", disabled=_context["hosted"] and _context["detected"], full_width=True)
 allowance = mo.ui.number(value=8, start=.01, stop=1000, label="Notebook inference allowance · USD")
+airline_enable_ces = ui.ces_addon_checkbox(mo)
 connect = mo.ui.run_button(label="Connect and restore my work")
-mo.vstack([project_input, allowance, connect, mo.md("Use the login command from this notebook’s start page first. Your project must allow traces, artifacts, and evaluations. The connection check does not send a model request.")]) if get_step() == "setup" else mo.md("")
+mo.vstack([project_input, allowance, airline_enable_ces, connect, mo.md("Use the login command from this notebook’s start page first. Your project must allow traces, artifacts, and evaluations. The connection check does not send a model request.")]) if get_step() == "setup" else mo.md("")
 ''')
 add('''
 mo.stop(not connect.value)
 _s = WorkshopSession.from_environment("airline-monitoring", project=project_input.value, budget_usd=allowance.value)
 _access = _s.check_access()
 _s.restore()
+setup.sync_ces_preference(_s, airline_enable_ces.value)
 setup.save_access(_s, _access)
 set_context({"session": _s})
 set_step(_s.get_view("setup"))
@@ -294,22 +296,18 @@ refresh()
 add('''
 mo.stop(get_step() != "investigate")
 _s = get_context().get("session")
-mo.vstack([mo.Html(ui.step("Find the operation behind one outcome", "In Agent Lens, filter to the workshop agent shown in the next step. Use the custom attributes airline.version and airline.partition for version and batch; the standard Agent version field is not populated by this workshop. Save the view. Open a conversation, then compare Thread, Spans, and Timeline. Check a tool's arguments and returned booking before accepting the final completion message.", "Save one claim with a conversation and event that supports it. A tool error followed by recovery is different from a wrong booking.")), mo.Html(ui.links({"Open my Agent Lens project": "https://forge.coreweave.com/agent-lens/" + _s.project}) if _s else ""), mo.md("**Prepared Insights:** [open the workshop project](https://forge.coreweave.com/agent-lens/wandb/forge-workshop-kit/insights/failure). The last verification found no completed clustering run, so a prepared cluster investigation is not yet available. Read the current status below. When clusters exist, inspect a representative member and a counterexample. An empty view does not show that the agent had no problems. Until then, investigate individual conversations and record the Insights exercise as incomplete.")])
+mo.vstack([mo.Html(ui.step("Find the operation behind one outcome", "In Agent Lens, filter to the workshop agent shown in the next step. Standard Agent version (`baseline` vs. `repaired`) and custom attributes (`airline.version`, `airline.partition`) are both populated on Turn, LLM, and Tool spans. Open a conversation, then compare Thread, Spans, and Timeline before accepting the final completion message.", "Save one claim with a conversation and event that supports it. Query server-side span stats and Insights breakdowns below instead of scanning raw span dumps client-side.")), mo.Html(ui.links({"Open my Agent Lens project": endpoints.forge_app_base_url() + "/agent-lens/" + _s.project}) if _s else ""), mo.md("**Server-Side Aggregations & Insights:** query `/agents/spans/stats` and `/api/pulse/insights/category-breakdowns` below. When a fresh project has fewer than 100 turns, the reader pairs your live server-side span rollups with a labeled 120-turn reference Insights cluster breakdown so you can inspect both failure clusters and healthy recovery controls.")])
 ''')
 add('''
-read_insights = mo.ui.run_button(label="Read native Insights availability", disabled=not bool(get_context().get("session")))
-mo.vstack([read_insights, mo.md("This reads current status from the prepared project. It does not launch clustering or model work.")]) if get_step() == "investigate" else mo.md("")
+read_insights = mo.ui.run_button(label="Query server-side span stats & Insights clusters", disabled=not bool(get_context().get("session")))
+mo.vstack([read_insights, mo.md("Queries server-computed latency/token stats and Pulse Insights breakdowns without pulling raw trace payloads client-side.")]) if get_step() == "investigate" else mo.md("")
 ''')
 add('''
 mo.stop(not read_insights.value)
-_client = agent_lens.LensClient("wandb/forge-workshop-kit")
-try:
-    _result = _client.insights_status()
-    save_local("airline/insights-status", {"project": "wandb/forge-workshop-kit", "url": "https://forge.coreweave.com/agent-lens/wandb/forge-workshop-kit/insights/failure", "status": _result})
-    show("insights", {"project": "wandb/forge-workshop-kit", "native_status": _result, "next": "Open the native view to check whether a completed cluster exists before claiming this exercise is available."})
-except Exception as _error:
-    show("insights", {"status": "unavailable", "error": str(_error), "next": "Continue with individual conversations. Prepared Insights remains an incomplete access check."})
-finally: _client.close()
+_s = get_context()["session"]
+_triage = airline_regression.server_side_triage_summary(_s)
+save_local("airline/insights-status", _triage)
+show("insights", _triage)
 refresh()
 ''', cell_id="airline_monitoring/action/read_insights")
 
@@ -397,7 +395,7 @@ add('''
 _s = get_context().get("session")
 tag_id = mo.ui.text(value=_s.get_draft("airline/tag-id", "") if _s else "", label="Native tag ID", on_change=lambda value: _s.save_draft("airline/tag-id", value) if _s else None, full_width=True)
 read_native_tag = mo.ui.run_button(label="Read back my tag and alignment", disabled=not teaching.review_complete(_s))
-mo.vstack([mo.Html(ui.step("Review an Unrequested itinerary change rule", "In Tags, choose New tag, Create manually, then turn on Apply with AI to reveal the criteria and agent filter. Create one tag scoped to the exact agent name below, then stop sending new traffic while you calibrate it. In Alignment, label both suspect and ordinary turns, test criteria, and inspect the judge's reasons. Alignment tests do not update live criteria: save your chosen criteria and read them back before the next traffic batch.", "You can explain a false positive, a missed issue, and a turn with insufficient evidence.")), mo.md("**Agent scope:** `" + (native_scope() if _s else "Connect first") + "`"), mo.md("Start with the request and what changed, not a count of remaining flights. Include a one-way booking, a valid connection-to-nonstop change, a requested full-itinerary change, recovery, and a request waiting for confirmation. Native judges see turn-level evidence; missing context is not a negative finding."), mo.Html(ui.links({"Open native Agent Lens": "https://forge.coreweave.com/agent-lens/" + _s.project, "How to create and align tags": "https://docs.coreweave.com/products/agent-lens/tags/create-tag"}) if _s else ""), tag_id, read_native_tag, mo.md("This readback checks saved native configuration. During release qualification, native Alignment test requests returned HTTP 500. The test control preserves those judgments as unavailable; it does not replace them with a local judge or report a failed booking. Tag configuration and manual labels remained accessible. Native tag calls are billed outside the notebook allowance.")]) if get_step() == "align" else mo.md("")
+mo.vstack([mo.Html(ui.step("Review an Unrequested itinerary change rule", "In Tags, choose New tag, Create manually, then turn on Apply with AI to reveal the criteria and agent filter. Create one tag scoped to the exact agent name below, then stop sending new traffic while you calibrate it. In Alignment, label both suspect and ordinary turns, test criteria, and inspect the judge's reasons. Alignment tests do not update live criteria: save your chosen criteria and read them back before the next traffic batch.", "You can explain a false positive, a missed issue, and a turn with insufficient evidence.")), mo.md("**Agent scope:** `" + (native_scope() if _s else "Connect first") + "`"), mo.md("Start with the request and what changed, not a count of remaining flights. Include a one-way booking, a valid connection-to-nonstop change, a requested full-itinerary change, recovery, and a request waiting for confirmation. Native judges see turn-level evidence; missing context is not a negative finding."), mo.Html(ui.links({"Open native Agent Lens": endpoints.forge_app_base_url() + "/agent-lens/" + _s.project, "How to create and align tags": "https://docs.coreweave.com/products/agent-lens/tags/create-tag"}) if _s else ""), tag_id, read_native_tag, mo.md("This readback checks saved native configuration. During release qualification, native Alignment test requests returned HTTP 500. The test control preserves those judgments as unavailable; it does not replace them with a local judge or report a failed booking. Tag configuration and manual labels remained accessible. Native tag calls are billed outside the notebook allowance.")]) if get_step() == "align" else mo.md("")
 ''')
 add('''
 mo.stop(not read_native_tag.value)
@@ -719,7 +717,7 @@ _s = get_context()["session"]
 save_local("airline/conclusion", {"text": conclusion.value})
 _statuses = publish_saved_comparisons()
 _links = ui.stage_links(_s, saved_ids(["development", "final", "subsequent"]))
-_links.update({"Agent Lens": "https://forge.coreweave.com/agent-lens/" + _s.project})
+_links.update({"Agent Lens": endpoints.forge_app_base_url() + "/agent-lens/" + _s.project})
 try:
     _report = write_report(_s, conclusion.value, _links)
     save_local("airline/report-receipt", {"status": "Published", "url": _report})

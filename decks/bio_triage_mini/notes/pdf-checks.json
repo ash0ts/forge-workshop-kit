@@ -1,0 +1,88 @@
+{
+  "pages": 15,
+  "slides": 15,
+  "page_map": [
+    {
+      "page": 0,
+      "slide": 1,
+      "click": 0
+    },
+    {
+      "page": 1,
+      "slide": 2,
+      "click": 0
+    },
+    {
+      "page": 2,
+      "slide": 3,
+      "click": 0
+    },
+    {
+      "page": 3,
+      "slide": 4,
+      "click": 0
+    },
+    {
+      "page": 4,
+      "slide": 5,
+      "click": 0
+    },
+    {
+      "page": 5,
+      "slide": 6,
+      "click": 0
+    },
+    {
+      "page": 6,
+      "slide": 7,
+      "click": 0
+    },
+    {
+      "page": 7,
+      "slide": 8,
+      "click": 0
+    },
+    {
+      "page": 8,
+      "slide": 9,
+      "click": 0
+    },
+    {
+      "page": 9,
+      "slide": 10,
+      "click": 0
+    },
+    {
+      "page": 10,
+      "slide": 11,
+      "click": 0
+    },
+    {
+      "page": 11,
+      "slide": 12,
+      "click": 0
+    },
+    {
+      "page": 12,
+      "slide": 13,
+      "click": 0
+    },
+    {
+      "page": 13,
+      "slide": 14,
+      "click": 0
+    },
+    {
+      "page": 14,
+      "slide": 15,
+      "click": 0
+    }
+  ],
+  "empty_pages": 0,
+  "all_pages_rendered": true,
+  "technical_guide_pages": [],
+  "workshop_scene_pages": [],
+  "converted_links": 0,
+  "source_sha256": "5eb331f8b058b8f53ba57319783691838643fc3230cf617e86207ec5d24b8508",
+  "pdf_sha256": "389e6e20a2aaced4ad86ffea0ea48f11de92260c3e0921495060d76024f66712"
+}

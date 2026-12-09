@@ -1,0 +1,152 @@
+{
+  "source_sha256": "5eb331f8b058b8f53ba57319783691838643fc3230cf617e86207ec5d24b8508",
+  "preflight_only": false,
+  "slides_checked": 15,
+  "expected_slides": 15,
+  "titles": [
+    {
+      "number": 1,
+      "key": "opening",
+      "title": "Screen 24 CNS lead candidates without leaking a single scaffold."
+    },
+    {
+      "number": 2,
+      "key": "agent-loop",
+      "title": "Five steps from sandboxed screening to a zero-token student"
+    },
+    {
+      "number": 3,
+      "key": "step1-quotas",
+      "title": "Step 1 · Enforce redaction and trace byte budgets at the boundary"
+    },
+    {
+      "number": 4,
+      "key": "agent-skills",
+      "title": "Machine-readable skills keep coding-agent instrumentation consistent"
+    },
+    {
+      "number": 5,
+      "key": "span-contract",
+      "title": "Three span invariants that unlock Agent Lens rollups"
+    },
+    {
+      "number": 6,
+      "key": "step2-doctor",
+      "title": "Step 2 · Check ClinTox safety rules and trace v1-frontier-cot"
+    },
+    {
+      "number": 7,
+      "key": "server-aggregations",
+      "title": "Custom explorers should query server rollups, not raw trace dumps"
+    },
+    {
+      "number": 8,
+      "key": "compute-compass-concept",
+      "title": "Compute Compass: plot clinical safety and accuracy against tokens"
+    },
+    {
+      "number": 9,
+      "key": "step3-compass",
+      "title": "Step 3 · Render the Server-Side Compute Compass explorer"
+    },
+    {
+      "number": 10,
+      "key": "insights-clusters",
+      "title": "What Insights and ARIA reveal about frontier triage mistakes"
+    },
+    {
+      "number": 11,
+      "key": "distillation-mechanics",
+      "title": "Close the loop: Teacher rationales + safety weights → fast student"
+    },
+    {
+      "number": 12,
+      "key": "step4-distill",
+      "title": "Step 4 · Distill v2-distilled-student and refresh Compute Compass"
+    },
+    {
+      "number": 13,
+      "key": "registry-gate",
+      "title": "Gate W&B Registry promotion on sealed held-out EvalTables"
+    },
+    {
+      "number": 14,
+      "key": "step5-final",
+      "title": "Step 5 · Evaluate held-out leads, promote to Registry & publish Report"
+    },
+    {
+      "number": 15,
+      "key": "workshop-take-home",
+      "title": "Take the coding-agent loop back to your own repository"
+    }
+  ],
+  "click_states": [
+    {
+      "slide": 1,
+      "click": 0
+    },
+    {
+      "slide": 2,
+      "click": 0
+    },
+    {
+      "slide": 3,
+      "click": 0
+    },
+    {
+      "slide": 4,
+      "click": 0
+    },
+    {
+      "slide": 5,
+      "click": 0
+    },
+    {
+      "slide": 6,
+      "click": 0
+    },
+    {
+      "slide": 7,
+      "click": 0
+    },
+    {
+      "slide": 8,
+      "click": 0
+    },
+    {
+      "slide": 9,
+      "click": 0
+    },
+    {
+      "slide": 10,
+      "click": 0
+    },
+    {
+      "slide": 11,
+      "click": 0
+    },
+    {
+      "slide": 12,
+      "click": 0
+    },
+    {
+      "slide": 13,
+      "click": 0
+    },
+    {
+      "slide": 14,
+      "click": 0
+    },
+    {
+      "slide": 15,
+      "click": 0
+    }
+  ],
+  "issues": [],
+  "console_errors": [],
+  "failed_responses": [],
+  "answers": [],
+  "routes_checked": 63,
+  "recording_links_checked": 0,
+  "presenter_notes": true
+}

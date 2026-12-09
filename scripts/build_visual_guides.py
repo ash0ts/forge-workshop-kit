@@ -221,6 +221,20 @@ def build(*, only=(), exports=False, output=None, site=None):
                 if delivered.exists():
                     shutil.rmtree(delivered)
                 shutil.copytree(source, delivered)
+    indexed_slugs = {row["slug"] for row in index["workshops"]}
+    extra_posters = []
+    for poster in sorted(SOURCE.glob("*/poster.json")):
+        slug = poster.parent.name
+        if slug in indexed_slugs or (resolved_only and slug not in resolved_only):
+            continue
+        for layout in ("digital", "print"):
+            destination = output / "posters" / slug / layout
+            render(poster, destination, layout, exports=exports)
+            delivered = site / "posters" / slug / layout
+            if delivered.exists():
+                shutil.rmtree(delivered)
+            shutil.copytree(destination, delivered)
+        extra_posters.append(slug)
     examples = []
     for spec in sorted((SKILL / "examples").glob("*.json")):
         record = json.loads(spec.read_text(encoding="utf-8"))
@@ -248,7 +262,10 @@ def build(*, only=(), exports=False, output=None, site=None):
                "examples": examples, "training_requests": 0, "inference_requests": 0}
     output.mkdir(parents=True, exist_ok=True)
     (output / "build-manifest.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    print(f"Rendered {len(receipts)} workshop figures, {len(selected)} posters, and {len(examples)} reference examples.")
+    print(
+        f"Rendered {len(receipts)} workshop figures, "
+        f"{len(selected) + len(extra_posters)} posters, and {len(examples)} reference examples."
+    )
     return receipt
 
 

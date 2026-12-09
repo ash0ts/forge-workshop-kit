@@ -47,13 +47,27 @@ class StageNeedsReview(RuntimeError):
 
 class WorkshopSession:
     def __init__(self, project, workshop, *, version='1', state_dir=None, budget_usd=8,
-                 publisher=None, notebook_identity=None):
+                 publisher=None, notebook_identity=None, ingestion_budget_bytes=None,
+                 actor_persona=None, enable_ces=None):
+        from .endpoints import DEFAULT_INGESTION_BUDGET_BYTES, ces_enabled, resolve_actor_persona
         if not re.fullmatch(r'[\w.-]+/[\w.-]+', project):
             raise ValueError('Use entity/project, for example your-name/solar-research.')
         if not 0 < float(budget_usd) < float('inf'):
             raise ValueError('The inference allowance must be a positive finite amount.')
+        raw_ing_budget = (
+            ingestion_budget_bytes
+            if ingestion_budget_bytes is not None
+            else os.getenv('WORKSHOP_INGESTION_BUDGET_BYTES', DEFAULT_INGESTION_BUDGET_BYTES)
+        )
+        if int(raw_ing_budget) <= 0:
+            raise ValueError('The telemetry ingestion quota must be a positive byte limit.')
+        if enable_ces is not None:
+            ces_enabled(enable_ces)
         self.project, self.workshop, self.version = project, workshop, version
         self.budget_usd = float(budget_usd)
+        self.ingestion_budget_bytes = int(raw_ing_budget)
+        self.actor_persona = resolve_actor_persona(actor_persona)
+        self._explicit_enable_ces = None if enable_ces is None else bool(enable_ces)
         # The anchor belongs to the notebook; its collection name changes on rename.
         identity = notebook_identity or os.getenv('WANDB_NOTEBOOK_ANCHOR_RUN') or os.getenv('WANDB_NOTEBOOK_COLLECTION')
         try:
@@ -122,6 +136,38 @@ class WorkshopSession:
 
     def check_access(self):
         return self.connect().check_access()
+
+    @property
+    def enable_ces(self) -> bool:
+        from .endpoints import ces_enabled
+
+        if self._explicit_enable_ces is not None:
+            return self._explicit_enable_ces
+        saved = self.read().get('view', {}).get('enable_ces')
+        if isinstance(saved, bool):
+            return saved
+        return ces_enabled()
+
+    def set_ces_enabled(self, enabled: bool) -> None:
+        flag = bool(enabled)
+        self._explicit_enable_ces = flag
+        with self.transaction() as state:
+            state.setdefault('view', {})['enable_ces'] = flag
+
+    def telemetry_summary(self):
+        state = self.read()
+        ing = state.get('telemetry_ingestion') or {}
+        return {
+            'actor_persona': self.actor_persona,
+            'used_bytes': int(ing.get('used_bytes', 0)),
+            'budget_bytes': self.ingestion_budget_bytes,
+            'blocked_exports': int(ing.get('blocked_exports', 0)),
+            'redactions': dict(ing.get('redactions') or {
+                'presigned_urls_redacted': 0,
+                'inline_blobs_redacted': 0,
+                'sensitive_fields_redacted': 0,
+            }),
+        }
 
     def stage(self, name, *, config=None, sources=None, inputs=None, attempt=None):
         spec = dict(name=name, config=config or {}, sources=sources or {}, inputs=inputs or {})

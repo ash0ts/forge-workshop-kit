@@ -15,6 +15,15 @@ Agent Lens answers a different question: what happened while the agent was worki
 | Routing: release drill | Healthy, faulty, and repaired loaders | Matching review-pool requests and probability-to-intent mapping; this is not a new test set |
 | Transit: initial and follow-up builds | Solo/team, then without/with accepted lessons | Actual departure outputs, application checks, incomplete builds, and trace links |
 | Airline: development, reserved, and subsequent requests | Original and repaired agents | Requested itinerary change, preserved flights, resulting booking, and independent checks; monitor agreement is separate |
+| Robotics workcell (full & mini): 6-DOF tabletop kitting episodes | `v0` open-loop script, `v1` VLM planner, and `v2` distilled `20 Hz` policy | Fixture collision safety, cycle completion, control-tick latency (`<= 50 ms`), privacy crop redaction, and Agent Lens trace links |
+| Bio-ML lead triage (mini): CNS ADMET and ClinTox screening | `v1` frontier tool agent and `v2` distilled zero-token student | ClinTox reactive toxicity safety, CNS MPO descriptors, SMILES redaction hygiene, and Agent Lens trace links |
+
+## Running without CES (default) vs. with Evaluation Studio (CES add-on)
+
+Every full and mini workshop supports two evaluation modes from the same `publish_comparison(session, name, versions, summaries=...)` call:
+
+1. **Standard mode without CES (default, `WORKSHOP_ENABLE_CES=0`):** Publishes W&B comparison tables, Weave `Dataset` + `Evaluation` objects, and Weave-backed native **Evaluation Tables (Preview)** (`?nw=...` aligned workspace). Works on any writable Forge / W&B project and renders anonymously on public projects without requiring the `evaluation_studio` feature flag.
+2. **Evaluation Studio add-on mode (`WORKSHOP_ENABLE_CES=1` or the Setup checkbox):** Keeps all standard exports above and additionally publishes versioned Datasets (including `wandb-image` V1 media cells and `agent_lens.conversation` trace links), shared Named Scorers, and frozen Evaluations to CoreWeave **Evaluation Studio** (`https://evaluations.wandb.ai` or your Dedicated `/evaluations` endpoint). If CES is unreachable or not enabled on the participant's org, the failure is isolated (`ces_status="unavailable"`) and never blocks `EvalTables`, Weave, or Forge Reports.
 
 ## Open the recorded comparisons
 
@@ -73,8 +82,8 @@ Images are real media cells, not file-path strings. The publisher retains the SD
 
 Your completed experiment remains saved. Choose **Retry publication** to retry the incomplete destination. This does not repeat training, inference or judging. Completed W&B and Weave exports are reused.
 
-An interrupted export with a saved evaluation identity can resume readback. If the upload was interrupted before that identity was saved, the notebook reports an uncertain export. Check the run history before attempting another upload; do not rerun the experiment to solve a publication problem.
+An interrupted export with a saved evaluation identity can resume readback. Run-history indexing after `run.log({...})` and `run.finish()` can lag by a few seconds; `publish_comparison` retries marker readback against the saved evaluation call ID before building the multi-run comparison workspace (`?nw=...`). If the upload was interrupted before that identity was saved, the notebook reports an uncertain export. Check the run history before attempting another upload; do not rerun the experiment to solve a publication problem.
 
-The separate CES EvalTables backend returned HTTP 500 in the November 14 check. This release uses **Weave-backed native EvalTables Preview**. It does not claim that CES recovered or that a proposed Evaluation Studio is available to attendees. The [pinned SDK source](https://github.com/wandb/wandb/blob/v0.31.0/wandb/sdk/data_types/eval_table/eval_table.py) documents the supported backend and comparison inputs.
+The separate CES EvalTables backend returned HTTP 500 in the November 14 check, and `/evaluation-studio/<entity>/<project>` currently requires an authenticated Forge account with `evaluation_studio` enabled. Public self-serve links therefore default to **Weave-backed native EvalTables Preview** (`backend="weave"`), which renders anonymously on public projects alongside Forge Reports. For signed-in demos, walkthroughs, and scored quest arenas using CoreWeave **Evaluation Studio** (`backend="ces"` / `coreweave_evaluations`), see [platform interoperability](platform-interoperability.md#4-coreweave-evaluation-studio-integration-backendces--cwevals). The [pinned SDK source](https://github.com/wandb/wandb/blob/v0.31.0/wandb/sdk/data_types/eval_table/eval_table.py) documents the supported backend and comparison inputs.
 
 Native comparison publication and execution have separate statuses. If the comparison service is unavailable, inspect the saved notebook results or Weave evaluation while publication is repaired.

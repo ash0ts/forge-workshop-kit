@@ -110,7 +110,7 @@ def test_pending_resolves_the_saved_evaluation_and_its_executions():
     assert context["record_ids"] == ["development-evaluation", "billing", "access"]
 
 
-@pytest.mark.parametrize("module", ["pending", "solar", "routing", "inspection", "transit", "airline_monitoring"])
+@pytest.mark.parametrize("module", ["pending", "solar", "routing", "inspection", "transit", "airline_monitoring", "robotics"])
 def test_each_workshop_has_two_explicit_presentation_cells(module):
     import ast
     cells = importlib.import_module(module + "_cells").cells

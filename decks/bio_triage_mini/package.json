@@ -1,0 +1,10 @@
+{
+  "name": "bio-triage-mini-workshop-kit-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --port 3070",
+    "build": "slidev build",
+    "export": "slidev export --output forge-workshop-bio-triage-mini-slides.pdf --wait 2000"
+  }
+}

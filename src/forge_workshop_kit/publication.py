@@ -317,7 +317,7 @@ class Publisher:
         return {'status': 'restored', 'completed': len(self.session.completed())}
 
 
-_ACCOUNTING_KEYS = ('requests', 'accounting_stop', 'provider_failures', 'provider_cooldown')
+_ACCOUNTING_KEYS = ('requests', 'accounting_stop', 'provider_failures', 'provider_cooldown', 'telemetry_ingestion')
 
 
 def _path_map(rows):
@@ -418,6 +418,18 @@ def _merge_accounting(target, source, *, include_provider_state=True):
             requests[key] = incoming
     if source.get('accounting_stop'):
         target['accounting_stop'] = source['accounting_stop']
+    if source.get('telemetry_ingestion'):
+        current_ing = target.setdefault('telemetry_ingestion', {})
+        incoming_ing = source['telemetry_ingestion']
+        current_ing['budget_bytes'] = incoming_ing.get('budget_bytes', current_ing.get('budget_bytes', 0))
+        current_ing['blocked_exports'] = max(int(current_ing.get('blocked_exports', 0)), int(incoming_ing.get('blocked_exports', 0)))
+        exports = current_ing.setdefault('exports', {})
+        exports.update(incoming_ing.get('exports') or {})
+        current_ing['used_bytes'] = max(
+            int(current_ing.get('used_bytes', 0)),
+            int(incoming_ing.get('used_bytes', 0)),
+            sum(int(item.get('bytes', 0)) for item in exports.values()),
+        )
     if include_provider_state:
         for key in ('provider_failures', 'provider_cooldown'):
             if key in source:
@@ -510,10 +522,16 @@ def comparison_metrics(session, name, rows, summary=None):
     return result
 
 
-def publish_comparison(session, name, versions, *, summaries=None):
+def publish_comparison(session, name, versions, *, summaries=None, enable_ces=None):
     """Publish saved rows once per destination; retries do not execute predictions."""
     from filelock import FileLock
+    from .endpoints import ces_enabled
     _validate_comparison_inputs(versions)
+    use_ces = (
+        ces_enabled(enable_ces)
+        if enable_ces is not None
+        else bool(getattr(session, 'enable_ces', False) or ces_enabled())
+    )
     publisher = session.connect()
     labels = _workshop_labels(session)['comparison_labels']
     receipt_key = 'comparison/' + digest([name, versions] if summaries is None else [name, versions, summaries])[:24]
@@ -537,7 +555,7 @@ def publish_comparison(session, name, versions, *, summaries=None):
                 matches = [value for value in prior if value and value.get('run_id') == run_id
                            and value.get('comparison_name') == name and value.get('condition') == label]
                 record = max(matches, key=lambda value: sum(value.get(field) == 'published'
-                             for field in ('wandb_status', 'weave_status', 'native_status')), default={})
+                             for field in ('wandb_status', 'weave_status', 'native_status', 'ces_status')), default={})
             record = dict(record)
             summary_fingerprint = digest((summaries or {}).get(label, {}))
             if (record.get('summary_fingerprint') not in (None, summary_fingerprint)
@@ -656,6 +674,23 @@ def publish_comparison(session, name, versions, *, summaries=None):
             with session.transaction() as state:
                 for row in state['publications'][receipt_key].values():
                     row['native_comparison_error'] = str(error)[:400]
+        if use_ces:
+            try:
+                studio_comparison(
+                    session,
+                    name,
+                    versions,
+                    summaries=summaries,
+                    records=session.read()['publications'][receipt_key],
+                    save_record=lambda lbl, rec: _save_comparison_receipt(session, receipt_key, lbl, rec),
+                    labels=labels,
+                )
+            except Exception as error:
+                with session.transaction() as state:
+                    for lbl, row in state['publications'][receipt_key].items():
+                        row.update(ces_status='unavailable', ces_error=str(error)[:400])
+                        if row.get('run_id'):
+                            state['publications']['comparison-version/' + row['run_id']] = dict(row)
         return session.read()['publications'][receipt_key]
 
 
@@ -675,6 +710,12 @@ def _validate_comparison_inputs(versions):
 # Keep these entry points patchable for destination-isolation tests.
 from .eval_tables import EvalTableMarkerMissing, publish_eval_table as native_table, verify_run_history
 from .eval_workspace import publish_workspace as publish_eval_workspace
+
+
+def studio_comparison(*args, **kwargs):
+    from .evaluation_studio import publish_comparison_to_studio
+
+    return publish_comparison_to_studio(*args, **kwargs)
 
 
 def publish_report(session, conclusion, links):

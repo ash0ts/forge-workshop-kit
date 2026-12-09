@@ -10,6 +10,7 @@ import linecache
 
 from ..session import digest
 from .cases import CASES
+from .grading import efficiency_summary
 from .harness import Harness
 from .loop import runtime_sources
 
@@ -54,6 +55,7 @@ def my_judge_validation(answer):
     with tracing.Tool(name=record["name"], arguments=record["arguments"],
         result=record["result"], tool_call_id=record["id"],
         started_at=stamp(record["started_at"]), ended_at=stamp(record["ended_at"])) as span:
+        span.set_attributes({"gen_ai.agent.name": "pending-ops-employee", "gen_ai.agent.version": "v1-baseline"})
         if record.get("error"):
             span.record_error(RuntimeError(record["error"]))
         return format(trace.get_current_span().get_span_context().span_id, "016x")
@@ -75,7 +77,8 @@ def my_model_span(record):
     if all(type(usage.get(k)) is int for k in ("prompt_tokens", "completion_tokens")):
         span.usage = tracing.Usage(input_tokens=usage["prompt_tokens"], output_tokens=usage["completion_tokens"])
     with span:
-        span.set_attributes({"workshop.request_id": record["id"], "workshop.usage_available": bool(usage)})
+        span.set_attributes({"gen_ai.agent.name": "pending-ops-employee", "gen_ai.agent.version": "v1-baseline",
+            "workshop.request_id": record["id"], "workshop.usage_available": bool(usage)})
         if record.get("error"):
             span.record_error(RuntimeError(record["error"]))
 ''',
@@ -361,3 +364,15 @@ def skill_handoff_example():
     return {"file": harness.files()["skills/verify-operation.md"], "before": before,
             "action": action, "result": result, "after": after,
             "label": "Free local example; no model chose this action"}
+
+
+CODE_SPOTLIGHTS = {
+    "agent_seo": (
+        "Agent-First Instrumentation Contract (skills/forge-agent-loop/SKILL.md)",
+        "In modern AI engineering workflows, Codex, Claude Code, Cursor, or OpenCode reads `AGENTS.md` + `skills/forge-agent-loop/SKILL.md` to wire `coreweave.forge.agentlens.tracing` and verifies spans automatically via `diagnose_agent_lens_instrumentation_tool` (`verdict == 'clean'`).",
+    ),
+    "harness": (
+        "Editable Agent Harness (@dataclass Harness)",
+        "Instructions, two optional skill files (`skills/verify-operation.md`, `skills/office-tools.md`), and two runtime flags (`read_retries`, `verify_before_finish`) hashed into an immutable SHA-256 version fingerprint.",
+    ),
+}

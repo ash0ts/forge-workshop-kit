@@ -244,7 +244,9 @@ def build(site, *, pdf=False):
     reports = json.loads((ROOT / "reports/published.json").read_text())["reports"]
     sharing = json.loads((ROOT / "docs/share-links.json").read_text())["links"]
     documents = ["docs/workshop-overview.md", "docs/use-the-workshops.md", "docs/setup.md",
-                 "docs/current-demo-guide.md", "docs/deck-guide.md", "docs/recorded-results.md",
+                 "docs/current-demo-guide.md", "docs/sales-product-marketing-script.md",
+                 "docs/domain-expert-ui-walkthrough.md", "docs/vibecoding-explorers.md",
+                 "docs/deck-guide.md", "docs/recorded-results.md",
                  "docs/facilitator-start.md", "docs/share-links.md", "docs/video-production.md",
                  *[f'docs/run-{row["authoring"]["deck"]["directory"]}.md' for row in templates],
                  "next-up.md", *[row["authoring"]["runbook"] for row in templates],
@@ -288,7 +290,7 @@ def build(site, *, pdf=False):
             raise FileNotFoundError(f"Build the deck PDF first: {pdf_source}")
         runbook = "docs/" + Path(row["authoring"]["runbook"]).stem + ".html"
         quick_guide = f"docs/run-{slug}.html"
-        share_url = sharing[slug]["short_url"]
+        share_url = sharing.get(slug, sharing["packet"])["short_url"]
         notebook_path = Path(row["authoring"]["notebook"])
         copy(ROOT / notebook_path, "notebooks/" + notebook_path.name)
         start_link = f"start/{slug}.html"
@@ -400,7 +402,7 @@ def build(site, *, pdf=False):
         '<header><p class="eyebrow">FORGE WORKSHOP KIT · LEARN AND BUILD</p>'
         '<h1>See what an AI system did, then test a change</h1>'
         '<p>A support request reaches the wrong queue. An agent changes the wrong part of a booking. '
-        'Two coding agents finish their tasks, but the app still fails a check. These six Python '
+        'Two coding agents finish their tasks, but the app still fails a check. These seven Python '
         'workshops follow problems like these through their code, saved records, and tested changes in Forge.</p>'
         '<p>Choose a problem to work on. Read its example, inspect the diagrams, and run the notebook in your own project or on your laptop.</p>'
         '<p class="status"><strong>Published technical previews.</strong> Recorded demonstrations and reading material '

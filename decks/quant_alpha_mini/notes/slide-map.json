@@ -1,0 +1,350 @@
+{
+  "duration_minutes": 55,
+  "qa_minutes": 35,
+  "total_slides": 15,
+  "main_slides": 15,
+  "sections": [
+    {
+      "anchor": "setup",
+      "title": "Step 1 \u00b7 Desk Redaction & Quotas",
+      "start_minute": 0,
+      "duration_minutes": 8,
+      "slides": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "anchor": "embargo",
+      "title": "Step 2 \u00b7 Embargo Gate & Frontier Fleet",
+      "start_minute": 8,
+      "duration_minutes": 12,
+      "slides": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "anchor": "compass",
+      "title": "Step 3 \u00b7 Regime & Compute Compass",
+      "start_minute": 20,
+      "duration_minutes": 10,
+      "slides": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "anchor": "distill",
+      "title": "Step 4 \u00b7 Turnover-Penalized Ridge Student",
+      "start_minute": 30,
+      "duration_minutes": 13,
+      "slides": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "anchor": "report",
+      "title": "Step 5 \u00b7 Sealed OOS & Registry",
+      "start_minute": 43,
+      "duration_minutes": 12,
+      "slides": [
+        13,
+        14,
+        15
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "number": 1,
+      "key": "opening",
+      "title": "Steer parallel alpha agents without leaking a future bar.",
+      "kind": "explanation",
+      "notes": "Set the systematic research context: prevent lookahead leaks, keep proprietary desk expressions out of telemetry, and coordinate parallel agents through one shared backlog.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "opening",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "setup",
+        "start_minute": 0,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 2,
+      "key": "agent-loop",
+      "title": "Five steps from embargoed features to a verified out-of-sample student",
+      "kind": "explanation",
+      "notes": "Walk left to right across the 55-minute arc before attendees run Step 1.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "agent-loop",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "setup",
+        "start_minute": 3,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 3,
+      "key": "step1-hygiene",
+      "title": "Step 1 \u00b7 Connect your Forge project and enforce desk-boundary hygiene",
+      "kind": "exercise",
+      "notes": "Prompt attendees to run Step 1 in Marimo. Point out the optional Evaluation Studio checkbox for CES-enabled orgs.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step1-hygiene",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "setup",
+        "start_minute": 6,
+        "duration_minutes": 2
+      },
+      "answer": null
+    },
+    {
+      "number": 4,
+      "key": "lookahead-trap",
+      "title": "Why naive research agents hallucinate 3.0+ Sharpe ratios",
+      "kind": "explanation",
+      "notes": "Contrast mis-indexed t0 backtests against a strict 1-bar causal embargo.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "lookahead-trap",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "embargo",
+        "start_minute": 8,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 5,
+      "key": "project-context-backlog",
+      "title": "Shared Project Context stops parallel agents from repeating dead ends",
+      "kind": "explanation",
+      "notes": "Highlight optimistic revision checks and automatic duplicate-ablation blocking across ARIA and coding agents.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "project-context-backlog",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "embargo",
+        "start_minute": 12,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 6,
+      "key": "step2-embargo-fleet",
+      "title": "Step 2 \u00b7 Check your embargo gate and run the parallel Frontier Fleet",
+      "kind": "exercise",
+      "notes": "Have attendees run the free local embargo check first, then run the Frontier Fleet.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step2-embargo-fleet",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "embargo",
+        "start_minute": 16,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 7,
+      "key": "server-rollups",
+      "title": "Vibecoded explorers belong on server-side rollups, not raw tick dumps",
+      "kind": "explanation",
+      "notes": "Keep aggregation next to the data when coding agents generate custom HTML/React research GUIs.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "server-rollups",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "compass",
+        "start_minute": 20,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 8,
+      "key": "turnover-drag",
+      "title": "Gross alpha hides turnover drag during liquidity squeezes",
+      "kind": "explanation",
+      "notes": "Show why Compute Compass matters: Fleet A burns 36x compute for +3.63 Gross IR, yet loses money net of crossing costs when spreads widen.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "turnover-drag",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "compass",
+        "start_minute": 23,
+        "duration_minutes": 3
+      },
+      "answer": null
+    },
+    {
+      "number": 9,
+      "key": "step3-compass",
+      "title": "Step 3 \u00b7 Render the Server-Side Regime & Compute Compass explorer",
+      "kind": "exercise",
+      "notes": "Run Step 3 and walk through the 4 volatility columns: calm_carry, rate_shock, vol_spike, and liquidity_squeeze.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step3-compass",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "compass",
+        "start_minute": 26,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 10,
+      "key": "inventory-anchor",
+      "title": "Anchor toward existing inventory when spreads widen",
+      "kind": "explanation",
+      "notes": "Explain the mathematical fix before Step 4: combine vol-scaled imbalance + carry with spread damping and prev_weight anchoring.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "inventory-anchor",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "distill",
+        "start_minute": 30,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 11,
+      "key": "partition-hygiene",
+      "title": "Strict partition hygiene keeps the 6 stress windows sealed",
+      "kind": "explanation",
+      "notes": "Emphasize walk-forward discipline: parameter sliders in Step 4 never peek at the 6 held-out windows.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "partition-hygiene",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "distill",
+        "start_minute": 34,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 12,
+      "key": "step4-distill",
+      "title": "Step 4 \u00b7 Fit v2-embargoed-net-ridge and update Project Context",
+      "kind": "exercise",
+      "notes": "Have attendees click Step 4 and inspect the refreshed Compute Compass dot in the upper-left Pareto corner.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step4-distill",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "distill",
+        "start_minute": 38,
+        "duration_minutes": 5
+      },
+      "answer": null
+    },
+    {
+      "number": 13,
+      "key": "registry-gates",
+      "title": "Three release gates before promoting a signal to W&B Registry",
+      "kind": "explanation",
+      "notes": "Review the 3 deterministic release gates before unsealing the 6 OOS windows in Step 5.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "registry-gates",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "report",
+        "start_minute": 43,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 14,
+      "key": "step5-final",
+      "title": "Step 5 \u00b7 Unseal OOS stress windows, publish EvalTables & promote to Registry",
+      "kind": "exercise",
+      "notes": "Click Step 5 and open the generated EvalTables comparison and Forge Report.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "step5-final",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "report",
+        "start_minute": 47,
+        "duration_minutes": 4
+      },
+      "answer": null
+    },
+    {
+      "number": 15,
+      "key": "workshop-take-home",
+      "title": "Bring the autoresearch loop into your own repo",
+      "kind": "workshop-sharing",
+      "notes": "Leave visible during the 35-minute Q&A while helping attendees wire PROJECT_CONTEXT.md and skills/forge-agent-loop into their own repos.",
+      "clicks": 0,
+      "technical_guide": null,
+      "concept": "workshop-take-home",
+      "exercise": null,
+      "source": null,
+      "evidence": null,
+      "timing": {
+        "section": "report",
+        "start_minute": 51,
+        "duration_minutes": 4
+      },
+      "answer": null
+    }
+  ]
+}
